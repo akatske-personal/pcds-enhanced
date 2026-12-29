@@ -842,12 +842,22 @@ mod tests {
         bank("b", Some(("0.5.0", None)), false);
         let why = skipped(rule("b", None));
         assert!(why.contains("bank a holds pcds 99.0.0") && why.contains("--restart"), "{why}");
-        // A pre-release of a later version is later; a pre-release of this version is earlier.
+        // Even a pre-release of a later version is newer.
         bank("a", Some(("99.0.0-rc.1", None)), false);
         assert!(skipped(rule("b", None)).contains("99.0.0-rc.1"));
-        bank("a", Some((&format!("{me}-rc.1"), None)), false);
+        // Appending "-rc.1" to a preview would extend its pre-release identifier.
+        // Check the final release above the preview and an earlier pre-release below it.
+        let core = me.split('+').next().unwrap();
+        let earlier = if let Some((release, _)) = core.split_once('-') {
+            bank("a", Some((release, None)), false);
+            assert!(skipped(rule("a", None)).contains(&format!("bank a holds pcds {release},")));
+            format!("{release}-0")
+        } else {
+            format!("{core}-rc.1")
+        };
+        bank("a", Some((&earlier, None)), true);
         bank("b", Some(("0.5.0", None)), false);
-        assert_eq!(rule("a", None), Ok("b".to_string()), "this release is later than its own release candidate");
+        assert_eq!(rule("a", None), Ok("b".to_string()), "{me} supersedes {earlier} even with an older timestamp");
         // Rolled back from the release in b (0.6.2, this version): this build does not go there; a later one does.
         bank("a", Some(("0.5.0", None)), false);
         bank("b", Some((me, Some(&format!("v{me}")))), false);

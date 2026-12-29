@@ -538,9 +538,9 @@ reason in `./pcds logs`.
 | `world.dlcPlanets` | none | the DLC planets (Humble, Toxicity) you own, as names: `./pcds rules set world.dlcPlanets=Humble,Toxicity`. The server cannot ask Steam about an account, so this is your statement of ownership, not a check. A world on a DLC planet does not start unless the planet is listed, and players can travel only to the DLC planets listed. `/api/status` shows them as `dlcPlanets` |
 | `world.pauseWhenEmpty` | `false` | with no player in the game the world stands still (time, day and night, growth, production, terraformation, meteo, timers and despawns, drones and vehicles) and goes on from there, with no catching up, when one is. A player counts once loaded in, as the game counts its players; one still loading sees the world as it stopped. An autosave of a world that stood still since the last one is skipped (no write, no backup) |
 | `rockets.serverFlight` | `false` | server-controlled visuals let all orbital rockets and satellites from the launch platform pass through obstacles. Adds six seconds of orange flare smoke/light at the pad, its crafting sound and a small temporary construction hologram. Change live with `./pcds rules set rockets.serverFlight=true` (or `false`); affects the next launch while existing flights finish normally. No client mod. The effect uses the crafting sound and stays at the pad; it does not reproduce the original engine flame or roar. |
-| `drones.nearestFirst` | `false` | drones choose their work by distance, not in the game's task order: an idle drone takes the job of the highest priority and, among those, the nearest pickup; a demand takes from the supply nearest to it; parked drones also take jobs by priority and shortest pickup distance from an available station, reconsidering distances when a station empties; a drone arrives by its own distance (the game uses the last-added drone's for all); and a drone with nothing to do on one planet no longer stops the others from getting jobs. Off: the game's order (see "Differences from hosting in the game") |
+| `drones.nearestFirst` | `true` | drones choose their work by distance, not in the game's task order: an idle drone takes the job of the highest priority and, among those, the nearest pickup; a demand takes from the supply nearest to it; parked drones also take jobs by priority and shortest pickup distance from an available station, reconsidering distances when a station empties; a drone arrives by its own distance (the game uses the last-added drone's for all); and a drone with nothing to do on one planet no longer stops the others from getting jobs. Off: the game's order (see "Differences from hosting in the game") |
 | `drones.avoidObstacles` | `false` | drones fly over the terrain and the buildings in their way (straight up, across, straight down); the game's drones fly straight through them. Needs the collision map that `pcds drone-map` makes from your own game; the rule is refused without it. Off: the game's straight flight |
-| `drones.keepCargo` | `false` | what a drone carries when its delivery fails (the demand filled up or was taken down) is dropped on the ground, on the drone's own planet, where it can be picked up again. Off: it is destroyed, as the game does (a late-game world lost 79 items in five minutes to this in a test) |
+| `drones.keepCargo` | `true` | what a drone carries when its delivery fails (the demand filled up or was taken down) is dropped on the ground, on the drone's own planet, where it can be picked up again. Off: it is destroyed, as the game does (a late-game world lost 79 items in five minutes to this in a test) |
 
 ## Chat hooks
 
@@ -795,11 +795,11 @@ into `run/worlds/backups/` (the newest of this world without a name), for a new 
   game; the loot in its containers is rolled at random, as there. A flip of the server in the
   middle of a solve starts that wreck again in the new process. A world from an older version of
   the game's generator loses its wrecks, as in the game.
-- **Drones fly, choose and lose cargo as the game's do, unless you ask for better.** The game's
+- **Drone dispatch and failed deliveries.** The game's
   drones go straight through terrain and buildings, take jobs in the order of a .NET dictionary and
-  delete what they carry when a delivery fails. Three rules change that, all off by default.
+  delete what they carry when a delivery fails. PCDS Enhanced enables two rules by default.
   `drones.keepCargo` drops that cargo on the ground instead. `drones.nearestFirst` makes dispatch go by distance and priority
-  (the rule's row in the table above says how). `drones.avoidObstacles` makes drones climb
+  (the rule's row in the table above says how). `drones.avoidObstacles` is off by default. Enabling it makes drones climb
   vertically, cross above the colliders on their route and descend vertically to dock. It needs a
   collision map made once from your own game, with the same installation that made the tables:
 
