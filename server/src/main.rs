@@ -310,6 +310,7 @@ pub struct PlanetScene {
     pub ore_veins: Vec<doc::Doc>,
     /// ToxicArea components (Toxicity only; empty elsewhere).
     pub toxic_areas: Vec<doc::Doc>,
+    pub lightning_zones: Vec<doc::Doc>,
     pub instance_scenes: HashMap<String, Arc<instances::generate::InstanceScene>>,
 }
 
@@ -325,10 +326,12 @@ fn read_dump(text: &str) -> Result<PlanetScene, serde_json::Error> {
         ore_veins: Vec<doc::Doc>,
         #[serde(default)]
         toxic_areas: Vec<doc::Doc>,
+        #[serde(default)]
+        lightning_zones: Vec<doc::Doc>,
         instance_scenes: HashMap<String, instances::generate::InstanceScene>,
     }
     let dump: Dump = serde_json::from_str(text)?;
-    Ok(PlanetScene { linked_spawns: dump.linked_spawns, water_surfaces: dump.water_surfaces, water_volumes: dump.water_volumes, ore_veins: dump.ore_veins, toxic_areas: dump.toxic_areas, instance_scenes: dump.instance_scenes.into_iter().map(|(k, v)| (k, Arc::new(v))).collect() })
+    Ok(PlanetScene { lightning_zones: dump.lightning_zones, linked_spawns: dump.linked_spawns, water_surfaces: dump.water_surfaces, water_volumes: dump.water_volumes, ore_veins: dump.ore_veins, toxic_areas: dump.toxic_areas, instance_scenes: dump.instance_scenes.into_iter().map(|(k, v)| (k, Arc::new(v))).collect() })
 }
 
 /// scenes/<planet>.json: read and checked now, so that a broken file stops the start; kept as

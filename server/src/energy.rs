@@ -65,6 +65,21 @@ pub fn check_energy_status(game: &mut Game, wo: i32, enough: bool, water: &mut U
             }
         }
     }
+    // RequireLightningArea overrides RequireEnergy. A 1 m sphere at the
+    // machine must overlap a live LightningDamageZone, not an ore vein.
+    if !game.data.prefab_components(&game.data.groups[group].id, "RequireLightningArea").is_empty() {
+        use crate::geometry::{conj, q, rotate, sub, v3};
+        return !underwater && planet == current && game.scenes.planets.get(game.planet_id()).is_some_and(|scene| {
+            scene.lightning_zones.iter().any(|zone| {
+                let local = rotate(conj(q(&zone["rotation"])), sub(position, v3(&zone["position"])));
+                let half = v3(&zone["half"]);
+                let distance2 = (0..3).map(|i| (local[i].abs() - half[i]).max(0.0).powi(2)).sum::<f32>();
+                let radius = zone["radius"].as_f64().unwrap_or_default() as f32;
+                distance2 <= (1.0 + radius).powi(2) && crate::water::shown_at_load(game, zone)
+                    && !crate::water::hidden_by_positioning(game, &zone["activators"])
+            })
+        });
+    }
     enough && !underwater
 }
 

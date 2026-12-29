@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -628,7 +628,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   }finally{if(server==null){if(worldSession!=null){worldSession.Dispose();worldSession=null;}activeWorld=null;UpdateWorldLabel();}busy=false;Toggle();}
  }
  internal static string TablesDirectory(string folder) {
-  return Path.Combine(folder,"tables-"+Fingerprint+"-f"+TablesFormat+"-links1");
+  return Path.Combine(folder,"tables-"+Fingerprint+"-f"+TablesFormat+"-links1-lightning1");
  }
  internal static void CheckTables(string folder) {
   PlainPath(folder);

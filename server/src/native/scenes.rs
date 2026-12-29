@@ -786,6 +786,7 @@ impl Ctx {
         let layer_export = build == "4ebc5a11f68e91db";
         let mut veins = Vec::new();
         let mut toxic = Vec::new();
+        let mut lightning = Vec::new();
         for f in &files {
             if layer_export {
                 self.water_layer(*f, &mut surfaces)?;
@@ -798,6 +799,26 @@ impl Ctx {
             }
             for v in self.all_of(*f, "MachineGenerationGroupVein")? {
                 veins.push(self.ore_vein(v)?);
+            }
+            if scene == "Planet-Magnetaris" {
+                for tag in self.all_of(*f, "HomemadeTag")? {
+                    if self.written(tag)?["homemadeTag"] != "LightningDamageZone" { continue; }
+                    let node = attached(&self.behaviour(tag)?)?;
+                    let (p,r,s) = self.graph.world(node)?;
+                    for (id, class) in self.graph.nodes[&node].components.clone() {
+                        if !COLLIDERS.contains(&class) { continue; }
+                        let (_, col) = self.collider(id)?;
+                        if !col.enabled { continue; }
+                        let (center, half, radius) = match col.shape {
+                            unity::Shape::Box { center, size } => (center, [0,1,2].map(|i| size[i]*s[i].abs()*0.5), 0.0),
+                            unity::Shape::Sphere { center, radius } => (center, [0.0;3], radius*s.into_iter().map(f32::abs).fold(0.0, f32::max)),
+                            _ => { eprintln!("read-game: unsupported lightning collider {class}"); continue; }
+                        };
+                        let offset = crate::geometry::rotate(r, [0,1,2].map(|i| center[i]*s[i]));
+                        lightning.push(json!({"active": self.graph.active_in_hierarchy(node), "activators": self.activators(node)?,
+                            "position": vector([0,1,2].map(|i| p[i]+offset[i])), "rotation": vector(r), "half": vector(half), "radius": radius}));
+                    }
+                }
             }
             for v in self.all_of(*f, "ToxicArea")? {
                 toxic.push(self.toxic_area(v)?);
@@ -834,6 +855,7 @@ impl Ctx {
             dump["waterSurfaces"] = Value::Array(surfaces);
             dump["linkedSpawns"] = Value::Array(linked);
         }
+        if !lightning.is_empty() { dump["lightningZones"] = Value::Array(lightning); }
         if !toxic.is_empty() {
             dump["toxicAreas"] = Value::Array(toxic);
         }
