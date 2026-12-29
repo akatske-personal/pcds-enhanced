@@ -129,7 +129,6 @@
   "waiting": "Aguardando servidor…",
   "running": "Servidor ativo. Verifique o registro. Sem parada forçada.",
   "language": "Idioma",
-  "switch": "Reabrir neste idioma? Alterações não salvas serão perdidas.",
   "manage": "Gerenciar mundos (avançado)",
   "serverWorld": "Mundo selecionado no servidor",
   "points": "Pontos de controle e backups automáticos",

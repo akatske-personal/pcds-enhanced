@@ -129,7 +129,6 @@
   "waiting": "Stop requested. Waiting for server…",
   "running": "Server still running. Check the log. No forced stop.",
   "language": "Language",
-  "switch": "Reopen the launcher in this language? Unsaved edits will be lost.",
   "manage": "Advanced world manager",
   "serverWorld": "Selected server world",
   "points": "Checkpoints and automatic backups",

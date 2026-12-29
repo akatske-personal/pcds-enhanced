@@ -7,14 +7,12 @@ using System.Windows.Forms;
 using System.Text.RegularExpressions;
 
 sealed partial class Launcher {
- internal static bool Reopen;
- static string LastGame,LastFolder;
  static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
  static readonly string LanguageFile=Path.Combine(Root,"language.txt");
- static readonly Dictionary<string,Dictionary<string,string>> Packs=ReadPacks();
- static string Current=ReadLanguage();
+ static volatile Dictionary<string,Dictionary<string,string>> Packs=ReadPacks();
+ static volatile string Current=ReadLanguage();
  readonly ComboBox language=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,Width=210};
- readonly Button manager=new Button {Text=T("manage")+"…",AutoSize=true};
+ readonly Button manager=new Button {AutoSize=true};
 
  static Dictionary<string,string> Decode(string json) {
   var d=Json().Deserialize<Dictionary<string,string>>(json);
@@ -66,29 +64,63 @@ sealed partial class Launcher {
   if(Packs[Current].TryGetValue(key,out s)&&!String.IsNullOrWhiteSpace(s))return s;
   return Packs["en"][key];
  }
+ readonly Dictionary<Control,Func<string>> captions=new Dictionary<Control,Func<string>>();
+ string[] codes;
+ C Bind<C>(C control,string key) where C:Control {
+  return Bind(control,()=>T(key));
+ }
+ C Bind<C>(C control,Func<string> caption) where C:Control {
+  captions[control]=caption;
+  control.Text=caption();
+  return control;
+ }
+ void ApplyLanguage(){
+  SuspendLayout();
+  try{
+   foreach(var pair in captions) pair.Key.Text=pair.Value();
+  }finally{ResumeLayout(true);}
+ }
+ void RefreshLanguages(){
+  var packs=ReadPacks();
+  // Keep the active translation usable if its file was removed during this session.
+  if(!packs.ContainsKey(Current))packs[Current]=Packs[Current];
+  Packs=packs;
+  codes=packs.Keys.OrderBy(x=>x=="en"?0:1).ThenBy(x=>x).ToArray();
+  var names=codes.Select(c=>packs[c]["name"]+" ("+c+")").ToArray();
+  if(!language.Items.Cast<string>().SequenceEqual(names)){
+   language.BeginUpdate();
+   try{
+    language.Items.Clear();
+    language.Items.AddRange(names);
+    language.SelectedIndex=Array.FindIndex(codes,x=>String.Equals(x,Current,StringComparison.OrdinalIgnoreCase));
+   }finally{language.EndUpdate();}
+  }
+  ApplyLanguage();
+ }
+ void ChangeLanguage(){
+  if(language.SelectedIndex<0)return;
+  string next=codes[language.SelectedIndex];
+  if(String.Equals(Current,next,StringComparison.OrdinalIgnoreCase))return;
+  try{
+   PlainLanguage(LanguageFile);
+   string tmp=LanguageFile+"."+Guid.NewGuid().ToString("N");
+   File.WriteAllText(tmp,next);
+   try{if(File.Exists(LanguageFile))File.Replace(tmp,LanguageFile,null);else File.Move(tmp,LanguageFile);}
+   finally{if(File.Exists(tmp))File.Delete(tmp);}
+  }catch(Exception ex){
+   language.SelectedIndex=Array.FindIndex(codes,x=>String.Equals(x,Current,StringComparison.OrdinalIgnoreCase));
+   Error(ex);return;
+  }
+  Current=next;
+  ApplyLanguage();
+ }
  void AddLanguages(){
   var bar=new FlowLayoutPanel {AutoSize=true,Dock=DockStyle.Top,Padding=new Padding(8,4,0,4)};
-  bar.Controls.Add(new Label{Text=T("language"),AutoSize=true,Anchor=AnchorStyles.Left});
+  bar.Controls.Add(Bind(new Label{AutoSize=true,Anchor=AnchorStyles.Left},"language"));
   bar.Controls.Add(language);
   Controls.Add(bar);
-  var codes=Packs.Keys.OrderBy(x=>x=="en"?0:1).ThenBy(x=>x).ToArray();
-  foreach(string c in codes)language.Items.Add(Packs[c]["name"]+" ("+c+")");
-  int old=Array.FindIndex(codes,x=>String.Equals(x,Current,StringComparison.OrdinalIgnoreCase));
-  language.SelectedIndex=old;
-  language.SelectionChangeCommitted+=(o,e)=>{
-   if(language.SelectedIndex==old)return;
-   if(!Idle || MessageBox.Show(this,T("switch"),"PCDS",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes){
-    language.SelectedIndex=old; return;
-   }
-   try{
-    string next=codes[language.SelectedIndex];
-    PlainLanguage(LanguageFile);
-    string tmp=LanguageFile+"."+Guid.NewGuid().ToString("N");
-    File.WriteAllText(tmp,next);
-    try{if(File.Exists(LanguageFile))File.Replace(tmp,LanguageFile,null);else File.Move(tmp,LanguageFile);}
-    finally{if(File.Exists(tmp))File.Delete(tmp);}
-    Current=next;LastGame=game.Text;LastFolder=state.Text;Reopen=true;Close();
-   }catch(Exception ex){language.SelectedIndex=old;Error(ex);}
-  };
+  RefreshLanguages();
+  language.DropDown+=(o,e)=>RefreshLanguages();
+  language.SelectionChangeCommitted+=(o,e)=>ChangeLanguage();
  }
 }

@@ -17,13 +17,10 @@ static class Program {
  [STAThread] static int Main(string[] args) {
   Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
   try {
-   do {
-   Launcher.Reopen=false;
    using (var app = new Launcher()) {
     if (args.Length == 1 && args[0] == "--self-test") { app.CreateControl(); return app.Controls.Count > 0 ? 0 : 1; }
     Application.Run(app);
    }
-   } while(Launcher.Reopen);
    return 0;
   } catch(Exception e) { if (args.Length == 0) MessageBox.Show(e.Message,"PCDS Enhanced"); return 1; }
  }
@@ -34,79 +31,92 @@ sealed partial class Launcher : Form {
  const string SteamApiSha = "eb17909a76668cf9ae0b92a618a34a50f6c73d3a6787cb4dd8ce36a8b10bfb75";
  readonly string package = AppDomain.CurrentDomain.BaseDirectory;
  readonly TextBox game = new TextBox(), state = new TextBox(), log = new TextBox(), code = new TextBox();
- readonly CheckBox steam = new CheckBox { Text = T("steam"), AutoSize = true, Checked = true };
- readonly Button start = new Button { Text = T("start"), AutoSize = true }, stop = new Button { Text = T("stop"), AutoSize = true, Enabled = false }, save = new Button { Text = T("save"), AutoSize = true, Enabled = false }, import = new Button { Text = T("import"), AutoSize = true };
- readonly Label status = new Label { Text = T("ready"), AutoSize = true };
+ readonly CheckBox steam = new CheckBox { AutoSize = true, Checked = true };
+ readonly Button start = new Button { AutoSize = true }, stop = new Button { AutoSize = true, Enabled = false }, save = new Button { AutoSize = true, Enabled = false }, import = new Button { AutoSize = true };
+ readonly Label status = new Label { AutoSize = true };
  readonly Label optionStatus=new Label{AutoSize=true}, loadedWorld=new Label{AutoSize=true}, selectedWorld=new Label{AutoSize=true};
- readonly Button applyOptions=new Button {Text=T("apply"),AutoSize=true}, reloadOptions=new Button {Text=T("load"),AutoSize=true}, useWorld=new Button{Text=T("use"),AutoSize=true};
+ readonly Button applyOptions=new Button {AutoSize=true}, reloadOptions=new Button {AutoSize=true}, useWorld=new Button{AutoSize=true};
  readonly ComboBox worldChoice=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,Width=485};
- readonly CheckBox pause=new CheckBox{Text=T("pause"),AutoSize=true}, advanced=new CheckBox{Text=T("advanced"),AutoSize=true};
+ readonly CheckBox pause=new CheckBox{AutoSize=true}, advanced=new CheckBox{AutoSize=true};
  readonly CheckBox[] dlcs=Array.ConvertAll(new[]{"Humble","Toxicity","Magnetaris"},s=>new CheckBox{Text=s,AutoSize=true});
  readonly NumericUpDown autosave=new NumericUpDown{Minimum=0,Maximum=1440,Width=86}, backups=new NumericUpDown{Minimum=0,Maximum=10000,Width=86}, backupEvery=new NumericUpDown{Minimum=0,Maximum=525600,Width=86}, maxPlayers=new NumericUpDown{Minimum=1,Maximum=100,Width=86};
  TableLayoutPanel editable; string loadedFolder,rulesSource,prefsSource,activeWorld; bool settingsReadable;
  FileStream worldSession;
  Process server; string token; int port; bool busy, stopping; int generation;
- public Launcher() {
-  Text=T("title"); StartPosition=FormStartPosition.CenterScreen;
+ public Launcher() : this(null,null) {}
+ Launcher(string initialGame,string initialFolder) {
+  Bind(steam,"steam");
+  Bind(start,"start");
+  Bind(stop,"stop");
+  Bind(save,"save");
+  Bind(import,"import");
+  Bind(status,"ready");
+  Bind(applyOptions,"apply");
+  Bind(reloadOptions,"load");
+  Bind(useWorld,"use");
+  Bind(pause,"pause");
+  Bind(advanced,"advanced");
+  Bind(manager,()=>T("manage")+"…");
+  Bind(this,"title"); StartPosition=FormStartPosition.CenterScreen;
   Font=new Font("Segoe UI",10); Size=new Size(950,705); MinimumSize=new Size(660,500);
   BackColor=Color.White; AutoScaleMode=AutoScaleMode.Font;
-  game.Text=LastGame??FindGame(); state.Text=LastFolder??(File.Exists(Path.Combine(package,"portable.flag"))
+  game.Text=initialGame??FindGame(); state.Text=initialFolder??(File.Exists(Path.Combine(package,"portable.flag"))
    ? Path.Combine(package,"Data")
    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PCDS-Enhanced","2.210"));
   var tabs=new TabControl{Dock=DockStyle.Fill};
   Controls.Add(tabs); AddLanguages(); TableLayoutPanel layout, options, worlds;
-  Page(tabs,T("overview"),out layout); Page(tabs,T("options"),out options); Page(tabs,T("world"),out worlds);
+  Page(tabs,"overview",out layout); Page(tabs,"options",out options); Page(tabs,"world",out worlds);
   layout.RowCount=7;
   for(int i=0;i<6;i++)layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
   layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));
   var title=new Label {Text="PCDS Enhanced", Font=new Font("Segoe UI",19,FontStyle.Bold), AutoSize=true, Margin=new Padding(3,3,3,5) };
   layout.Controls.Add(title);
-  layout.Controls.Add(new Label {Text=T("build"),AutoSize=true,Margin=new Padding(3,1,3,12)});
+  layout.Controls.Add(Bind(new Label {AutoSize=true,Margin=new Padding(3,1,3,12)},"build"));
 
 
   var actions=new FlowLayoutPanel {AutoSize=true,Dock=DockStyle.Fill,WrapContents=true,Margin=new Padding(0,8,0,4)};
   actions.Controls.AddRange(new Control[]{ start,save,stop }); layout.Controls.Add(actions);
   var join=new TableLayoutPanel {AutoSize=true,Dock=DockStyle.Fill,ColumnCount=3,Margin=new Padding(3,5,3,5)};
   join.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); join.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); join.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-  join.Controls.Add(new Label{Text=T("code"),AutoSize=true,Anchor=AnchorStyles.Left}); code.ReadOnly=true;code.Dock=DockStyle.Fill; join.Controls.Add(code);
-  var copy=new Button {Text=T("copy"),AutoSize=true}; copy.Click+=(o,e)=>{ if(code.TextLength>0) Clipboard.SetText(code.Text); }; join.Controls.Add(copy); layout.Controls.Add(join);
-  layout.Controls.Add(status); layout.Controls.Add(new Label { Text=T("log"),AutoSize=true,Margin=new Padding(3,7,3,2) });
+  join.Controls.Add(Bind(new Label {AutoSize=true,Anchor=AnchorStyles.Left},"code")); code.ReadOnly=true;code.Dock=DockStyle.Fill; join.Controls.Add(code);
+  var copy=Bind(new Button {AutoSize=true},"copy"); copy.Click+=(o,e)=>{ if(code.TextLength>0) Clipboard.SetText(code.Text); }; join.Controls.Add(copy); layout.Controls.Add(join);
+  layout.Controls.Add(status); layout.Controls.Add(Bind(new Label {AutoSize=true,Margin=new Padding(3,7,3,2) },"log"));
   log.Multiline=true; log.ReadOnly=true; log.ScrollBars=ScrollBars.Vertical; log.WordWrap=false; log.Dock=DockStyle.Fill;
   log.Font=new Font("Consolas",9); layout.Controls.Add(log);
-  options.Controls.Add(new Label { Text=T("scope"), AutoSize=true,MaximumSize=new Size(700,0)});
-  options.Controls.Add(PathRow(T("game"),game));
-  options.Controls.Add(PathRow(T("data"),state));
+  options.Controls.Add(Bind(new Label { AutoSize=true,MaximumSize=new Size(700,0)},"scope"));
+  options.Controls.Add(PathRow("game",game));
+  options.Controls.Add(PathRow("data",state));
   options.Controls.Add(reloadOptions);
   editable=new TableLayoutPanel{AutoSize=true,Dock=DockStyle.Fill,ColumnCount=1,Margin=new Padding(0,8,0,0)};
   editable.Controls.Add(steam); editable.Controls.Add(pause);
-  editable.Controls.Add(Field(T("auto"),autosave));
-  editable.Controls.Add(new Label{Text=T("autoHelp"),AutoSize=true,MaximumSize=new Size(690,0)});
+  editable.Controls.Add(Field("auto",autosave));
+  editable.Controls.Add(Bind(new Label {AutoSize=true,MaximumSize=new Size(690,0)},"autoHelp"));
   editable.Controls.Add(advanced);
   var more=new TableLayoutPanel{AutoSize=true,Dock=DockStyle.Fill,ColumnCount=1,Visible=false};
-  more.Controls.Add(Field(T("limit"),maxPlayers)); more.Controls.Add(Field(T("keep"),backups)); more.Controls.Add(Field(T("interval"),backupEvery));
-  var dlcRow=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill}; dlcRow.Controls.Add(new Label {Text=T("dlc"),AutoSize=true}); dlcRow.Controls.AddRange(dlcs);
+  more.Controls.Add(Field("limit",maxPlayers)); more.Controls.Add(Field("keep",backups)); more.Controls.Add(Field("interval",backupEvery));
+  var dlcRow=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill}; dlcRow.Controls.Add(Bind(new Label {AutoSize=true},"dlc")); dlcRow.Controls.AddRange(dlcs);
   more.Controls.Add(dlcRow); editable.Controls.Add(more);
   advanced.CheckedChanged+=(o,e)=>more.Visible=advanced.Checked;
   editable.Controls.Add(applyOptions);options.Controls.Add(editable);options.Controls.Add(optionStatus);
-  worlds.Controls.Add(new Label {Text=T("oneWorld"),AutoSize=true});
+  worlds.Controls.Add(Bind(new Label {AutoSize=true},"oneWorld"));
   worlds.Controls.Add(loadedWorld); worlds.Controls.Add(selectedWorld);
   worlds.Controls.Add(worldChoice);
   var worldActions=Row(worlds);worldActions.Controls.Add(useWorld);worldActions.Controls.Add(import);
   worldActions.Controls.Add(manager); manager.Click+=(o,e)=>Manage();
-  worlds.Controls.Add(new Label{Text=T("default"),AutoSize=true,MaximumSize=new Size(690,0)});
+  worlds.Controls.Add(Bind(new Label {AutoSize=true,MaximumSize=new Size(690,0)},"default"));
   worldChoice.SelectedIndexChanged+=(o,e)=>UpdateWorldLabel();
-  state.TextChanged+=(o,e)=>{loadedFolder=null;settingsReadable=false;optionStatus.Text=T("changed");Toggle();};
+  state.TextChanged+=(o,e)=>{loadedFolder=null;settingsReadable=false;Bind(optionStatus,"changed");Toggle();};
   reloadOptions.Click+=(o,e)=>ReloadOptions();applyOptions.Click+=(o,e)=>ApplyOptions();
   useWorld.Click+=(o,e)=>{if(!Idle||!settingsReadable)return; try{
     string folder=DataFolder(),rel=SelectedRelative();ManagedWorld(folder,rel);Directory.CreateDirectory(folder);
     using(LockFolder(folder))SetWorldChoice(folder,rel);
-    selectedWorld.Text=T("next")+rel+T("stored");
+    Bind(selectedWorld,()=>T("next")+rel+T("stored"));
    }catch(Exception ex){Error(ex);}};
   tabs.SelectedIndexChanged+=(o,e)=>{if(Idle && !settingsReadable) ReloadOptions();};
   ReloadOptions();
   start.Click+=async (o,e)=>await StartServer();
   stop.Click+=async (o,e)=>await RequestStop();
-  save.Click+=async (o,e)=>{try {await Request("save", token, port); status.Text=T("saved");} catch(Exception ex){Error(ex);}};
+  save.Click+=async (o,e)=>{try {await Request("save", token, port); Bind(status,"saved");} catch(Exception ex){Error(ex);}};
   import.Click+=(o,e)=>Import();
   FormClosing+=(o,e)=>{if(busy || server!=null) {e.Cancel=true; if(server!=null && !stopping) {
       if(MessageBox.Show(this,T("close"),"PCDS",MessageBoxButtons.YesNo)==DialogResult.Yes) { var pending=RequestStop(); }
@@ -117,12 +127,12 @@ sealed partial class Launcher : Form {
   row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,195));
   row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
   row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-  row.Controls.Add(new Label{Text=title,AutoSize=true,Anchor=AnchorStyles.Left});
+  row.Controls.Add(Bind(new Label{AutoSize=true,Anchor=AnchorStyles.Left},title));
   field.Dock=DockStyle.Fill; field.Anchor=AnchorStyles.Left|AnchorStyles.Right;
   row.Controls.Add(field);
-  var button=new Button{Text=T("browse"),AutoSize=true};
+  var button=Bind(new Button {AutoSize=true},"browse");
   button.Click+=(o,e)=>{if(busy || server!=null)return; using(var dlg=new FolderBrowserDialog()){
-    dlg.Description=title; if(Directory.Exists(field.Text))dlg.SelectedPath=field.Text;
+    dlg.Description=T(title); if(Directory.Exists(field.Text))dlg.SelectedPath=field.Text;
     if(dlg.ShowDialog(this)==DialogResult.OK)field.Text=dlg.SelectedPath;
   }}; row.Controls.Add(button);
   return row;
@@ -179,11 +189,11 @@ sealed partial class Launcher : Form {
  }
  void Toggle() {
   bool idle=Idle;
-  language.Enabled=idle; manager.Enabled=start.Enabled=idle && settingsReadable; import.Enabled=start.Enabled; game.ReadOnly=!idle; state.ReadOnly=!idle;
+  manager.Enabled=start.Enabled=idle && settingsReadable; import.Enabled=start.Enabled; game.ReadOnly=!idle; state.ReadOnly=!idle;
   editable.Enabled=idle && settingsReadable; worldChoice.Enabled=import.Enabled; useWorld.Enabled=import.Enabled; reloadOptions.Enabled=idle;
   stop.Enabled=server!=null && !stopping; save.Enabled=stop.Enabled;
  }
- void Error(Exception e) { string detail=e is PathTooLongException ? T("long") : e.Message; status.Text=T("error")+detail; Append(T("error")+detail); }
+ void Error(Exception e) { string detail=e is PathTooLongException ? T("long") : e.Message; Bind(status,()=>T("error")+detail); Append(T("error")+detail); }
  void Append(string s) {
   if(IsDisposed || !IsHandleCreated)return;
   if(InvokeRequired) {try { BeginInvoke((Action)(()=>Append(s))); } catch(InvalidOperationException){}; return;}
@@ -200,8 +210,8 @@ sealed partial class Launcher : Form {
     if(dlg.ShowDialog(this)!=DialogResult.OK)return;
     Directory.CreateDirectory(folder);
     using(LockFolder(folder)) ImportCopy(folder,dlg.FileName,Digest(dlg.FileName));
-    selectedWorld.Text=T("next")+SelectedRelative()+T("imported");
-    status.Text=T("copied");
+    Bind(selectedWorld,()=>T("next")+SelectedRelative()+T("imported"));
+    Bind(status,"copied");
    }
   } catch(Exception e) {Error(e);}
  }
@@ -209,11 +219,11 @@ sealed partial class Launcher : Form {
 static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLength=1024*1024, RecursionLimit=48 }; }
  Control Field(string title, Control field) {
   var row=new FlowLayoutPanel {AutoSize=true,Dock=DockStyle.Fill};
-  row.Controls.Add(new Label {Text=title, AutoSize=true, MinimumSize=new Size(290,28), TextAlign=ContentAlignment.MiddleLeft});
+  row.Controls.Add(Bind(new Label {AutoSize=true, MinimumSize=new Size(290,28), TextAlign=ContentAlignment.MiddleLeft},title));
   row.Controls.Add(field); return row;
  }
  TabPage Page(TabControl tabs,string title,out TableLayoutPanel panel) {
-  var p=new TabPage(title); tabs.TabPages.Add(p);
+  var p=Bind(new TabPage(),title); tabs.TabPages.Add(p);
   panel=new TableLayoutPanel {Dock=DockStyle.Fill, Padding=new Padding(16), ColumnCount=1, AutoScroll=true};
   panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); p.Controls.Add(panel); return p;
  }
@@ -293,8 +303,9 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   int i=worldChoice.Items.IndexOf(keep??"");worldChoice.SelectedIndex=i<0?0:i; UpdateWorldLabel();
  }
  void UpdateWorldLabel() {
-  string persisted="world.json"; try {persisted=Value(ReadObject(prefsSource),"world","world.json") as string;} catch(ArgumentException){} catch(InvalidDataException){} selectedWorld.Text=T("selected")+SelectedRelative()+Environment.NewLine+T("nextLabel").TrimStart(' ','·','|')+(persisted??"world.json");
-  loadedWorld.Text=activeWorld==null?T("none"):T("loaded")+activeWorld;
+  string persisted="world.json"; try {persisted=Value(ReadObject(prefsSource),"world","world.json") as string;} catch(ArgumentException){} catch(InvalidDataException){}
+  Bind(selectedWorld,()=>T("selected")+SelectedRelative()+Environment.NewLine+T("nextLabel").TrimStart(' ','·','|')+(persisted??"world.json"));
+  Bind(loadedWorld,()=>activeWorld==null?T("none"):T("loaded")+activeWorld);
  }
  void ReloadOptions() {
   if(!Idle)return;
@@ -315,8 +326,8 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    for(int i=0;i<dlcs.Length;i++) dlcs[i].Checked=raw.Contains(DlcNames[i]);
    RefreshWorlds(folder,Value(prefs,"world","world.json") as string);
    loadedFolder=folder; settingsReadable=true;
-   optionStatus.Text=T("settings");
-  }catch(Exception e){optionStatus.Text=T("failed")+e.Message;}
+   Bind(optionStatus,"settings");
+  }catch(Exception e){Bind(optionStatus,()=>T("failed")+e.Message);}
   Toggle();
  }
  static void AtomicConfig(string path,string previous,Dictionary<string,object> value) {
@@ -349,8 +360,8 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
     AtomicConfig(pp,prefsSource,pref);
     prefsSource=ExistingText(pp);
    }
-   optionStatus.Text=T("applied");
-  }catch(Exception e){optionStatus.Text=T("incomplete")+e.Message; Error(e);}
+   Bind(optionStatus,"applied");
+  }catch(Exception e){Bind(optionStatus,()=>T("incomplete")+e.Message); Error(e);}
  }
  void SetWorldChoice(string folder,string rel) {
   var path=Path.Combine(folder,"launcher-settings.json"); var old=ExistingText(path);var p=ReadObject(old);p["world"]=rel;
@@ -489,7 +500,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    T("once"),MessageBoxButtons.YesNoCancel,MessageBoxIcon.Question);
   if(answer==DialogResult.Cancel) throw new OperationCanceledException(T("cancelled"));
   if(answer==DialogResult.Yes) {
-   status.Text=T("fetching");
+   Bind(status,"fetching");
    try {
     await Task.Run(()=>AdoptDll(DownloadPinnedDll(),cached));
     Append(T("checked"));
@@ -553,7 +564,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
  }
  async Task StartServer() {
   if(!Idle || !settingsReadable)return;
-  busy=true; Toggle(); code.Clear(); status.Text=T("checking");
+  busy=true; Toggle(); code.Clear(); Bind(status,"checking");
   Process pending=null;
   try {
    string gamePath=Path.GetFullPath(game.Text.Trim()), folder=DataFolder();
@@ -595,7 +606,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    server=pending; activeWorld=relative;UpdateWorldLabel();
    if(!pending.Start())throw new InvalidOperationException(T("noStart"));
    pending.BeginOutputReadLine(); pending.BeginErrorReadLine(); pending=null;
-   status.Text=useSteam?T("online"):T("offline");
+   Bind(status,()=>useSteam?T("online"):T("offline"));
   }catch(Exception e){
    if(pending!=null) {
     bool active=false; try{active=!pending.HasExited;}catch(InvalidOperationException){}
@@ -680,7 +691,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
  void Finished(int run,Process process) {
   if(run!=generation || server!=process)return;
   int result=process.ExitCode; process.Dispose(); server=null; if(worldSession!=null){worldSession.Dispose();worldSession=null;} activeWorld=null;UpdateWorldLabel(); token=null; stopping=false; code.Clear();
-  status.Text=result==0?T("ended"):T("exit")+result+T("details");
+  Bind(status,()=>result==0?T("ended"):T("exit")+result+T("details"));
   Toggle();
  }
  static Task Request(string action,string secret,int adminPort) {
@@ -694,13 +705,13 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
  async Task RequestStop() {
   if(server==null || stopping)return;
   int run=generation;
-  stopping=true; Toggle(); status.Text=T("saving");
+  stopping=true; Toggle(); Bind(status,"saving");
   try{
    await Request("stop",token,port);
-   if(run==generation && server!=null)status.Text=T("waiting");
+   if(run==generation && server!=null)Bind(status,"waiting");
    await Task.Delay(TimeSpan.FromSeconds(65));
    if(run==generation && server!=null) {
-    stopping=false; Toggle(); status.Text=T("running");
+    stopping=false; Toggle(); Bind(status,"running");
    }
   }catch(Exception e){if(run==generation && server!=null){stopping=false;Toggle();Error(e);}}
  }

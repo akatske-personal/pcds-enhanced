@@ -129,7 +129,6 @@
   "waiting": "Stopp angefordert. Warte auf den Server …",
   "running": "Der Server läuft noch. Protokoll prüfen; es wurde nichts erzwungen.",
   "language": "Sprache",
-  "switch": "Launcher mit dieser Sprache neu öffnen? Ungespeicherte Eingaben gehen verloren.",
   "manage": "Erweiterte Weltverwaltung",
   "serverWorld": "Gewählte Serverwelt",
   "points": "Checkpoints und automatische Backups",

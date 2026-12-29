@@ -8,7 +8,7 @@ Open PCDS-Launcher.exe in a writable directory. With portable.flag present the i
 
 ## Language packs
 
-English is the default. Changing the language while stopped reopens the launcher and discards unapplied form edits after confirmation. The choice is stored in language.txt next to the executable. Server output, native dialogs, OS exceptions, proper names and game data keep their original language.
+English is the default. Changing the language updates the open window immediately, even while the server is running. The selected tab, world and unapplied edits stay in place. The choice is stored in language.txt next to the executable. Server output, native dialogs, OS exceptions, proper names and game data keep their original language.
 
 The executable contains en, de, fr, ru, es, pt-BR and pl. On startup it also reads UTF-8 JSON files from Languages beside the executable. Use a short language tag as filename. Copy Languages/en.json to Languages/it.json, set name to Italiano, translate values and keep keys intact. Partial packs are supported.
 
@@ -16,7 +16,7 @@ The executable contains en, de, fr, ru, es, pt-BR and pl. On startup it also rea
 {"name":"Italiano","start":"Avvia","stop":"Salva e arresta"}
 ~~~
 
-Close and reopen the launcher to rescan. Missing or blank keys fall back to English for a new language. A pack matching a built-in language overrides its supplied strings. Malformed files are skipped. Maximum file size is 512 KiB. Only use trusted translations since they include confirmation dialogs. To reset, remove language.txt while the launcher is closed.
+Open the language list to rescan files and refresh translations. Missing or blank keys fall back to English for a new language. A pack matching a built-in language overrides its supplied strings. Malformed files are skipped. Maximum file size is 512 KiB. Only use trusted translations since they include confirmation dialogs. To reset, remove language.txt while the launcher is closed.
 
 ## Worlds and checkpoints
 

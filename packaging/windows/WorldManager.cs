@@ -108,7 +108,7 @@ sealed partial class Launcher {
   var input=new TextBox{Width=190,MaxLength=30};bar.Controls.Add(input);
   Action<string> done=path=>{
    string message=T("verified")+"\n"+path;
-   status.Text=T("verified");Append(message);
+   Bind(status,"verified");Append(message);
    ShowDone(dialog,message);
    dialog.Close();
   };

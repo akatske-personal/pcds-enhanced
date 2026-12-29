@@ -129,7 +129,6 @@
   "waiting": "Arrêt demandé. En attente du serveur…",
   "running": "Serveur toujours actif. Consultez le journal. Aucun arrêt forcé.",
   "language": "Langue",
-  "switch": "Rouvrir dans cette langue ? Les modifications non enregistrées seront perdues.",
   "manage": "Gestion avancée des mondes",
   "serverWorld": "Monde du serveur sélectionné",
   "points": "Points de reprise et sauvegardes auto",

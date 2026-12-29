@@ -13,6 +13,31 @@ sealed partial class Launcher {
  static IEnumerable<Control> Descendants(Control c){
   foreach(Control child in c.Controls){yield return child;foreach(Control d in Descendants(child))yield return d;}
  }
+ static void TestLiveLanguage(Launcher ui,TabControl tabs){
+  var handle=ui.Handle;
+  tabs.SelectedIndex=1;
+  ui.autosave.Value=123;
+  ui.game.Text="unsaved game path";
+  ui.log.Text="history";
+  ui.code.Text="123456";
+  var world=ui.SelectedRelative();
+  var file=Path.Combine(Root,"Languages","nl.json");
+  File.WriteAllText(file,"{\"name\":\"Nederlands\",\"start\":\"Starten\"}");
+  try{
+   ui.RefreshLanguages();
+   var commit=typeof(ComboBox).GetMethod("OnSelectionChangeCommitted",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+   foreach(string lang in new[]{"de","fr","ru","es","pt-BR","pl","nl","en"}){
+    ui.language.SelectedIndex=Array.IndexOf(ui.codes,lang);
+    commit.Invoke(ui.language,new object[]{EventArgs.Empty});
+    Application.DoEvents();
+    Assert(Current==lang && ReadLanguage()==lang && ui.start.Text==T("start") && tabs.TabPages[1].Text==T("options"),"live captions "+lang);
+    Assert(ui.Handle==handle && tabs.SelectedIndex==1 && ui.advanced.Checked && ui.autosave.Value==123 && ui.game.Text=="unsaved game path","live edits");
+    Assert(ui.log.Text=="history" && ui.code.Text=="123456" && ui.SelectedRelative()==world && ui.selectedWorld.Text.Contains(world),"live session");
+    if(lang=="nl")Assert(ui.start.Text=="Starten" && ui.stop.Text=="Save and stop","late pack");
+   }
+  }finally{File.Delete(file);ui.RefreshLanguages();}
+  Console.WriteLine("Live language changes OK");
+ }
  static void TestActions(Launcher ui,string folder,string world,string local,string data){
   local=Path.Combine(Root,"play");Directory.CreateDirectory(local);string target=Path.Combine(local,"Survival-Test.json");
   Action<string,int,bool> click=(key,index,confirm)=>{
@@ -81,7 +106,7 @@ sealed partial class Launcher {
     InspectSave(copy);Console.WriteLine("Sample layout OK: "+new FileInfo(copy).Length);
     File.Delete(copy);
    }
-   LastFolder=folder;LastGame=Path.Combine(Root,"game");
+
    string orig=Digest(w);NewCopy(w,orig,l); Pair(w,l,orig);
    Reject(()=>CheckReturn(w,l,orig,orig),"unchanged");
    File.WriteAllText(l,data.Replace("Test","Updated"));
@@ -106,7 +131,7 @@ sealed partial class Launcher {
    foreach(var c in Packs.Keys.Where(k=>k!="it")){
     Current=c;
     Assert(Packs["en"].Keys.All(k=>Packs[c].ContainsKey(k)&&!String.IsNullOrWhiteSpace(Packs[c][k])),"missing keys "+c);
-    using(var ui=new Launcher()){
+    using(var ui=new Launcher(Path.Combine(Root,"game"),folder)){
      Assert(ui.settingsReadable && ui.language.Items.Count==8,"settings "+ui.optionStatus.Text);
      var tabs=ui.Controls.OfType<TabControl>().Single();
      for(int i=0;i<3;i++){tabs.SelectedIndex=i;ui.advanced.Checked=true;Render(ui,c+i);}
@@ -115,6 +140,7 @@ sealed partial class Launcher {
       using(LockFolder(folder))ui.ImportCopy(folder,backup,orig);
       Assert(ui.worldChoice.Items.Count==2&&Digest(ui.ManagedWorld(folder,ui.SelectedRelative()))==orig,"fork");
      }
+     if(c=="en")TestLiveLanguage(ui,tabs);
      if(c=="en")TestActions(ui,folder,w,local,data);
      Console.WriteLine(c+" OK "+Packs[c].Count);
     }
