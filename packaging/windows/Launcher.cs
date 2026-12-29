@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -17,103 +17,110 @@ static class Program {
  [STAThread] static int Main(string[] args) {
   Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
   try {
+   do {
+   Launcher.Reopen=false;
    using (var app = new Launcher()) {
     if (args.Length == 1 && args[0] == "--self-test") { app.CreateControl(); return app.Controls.Count > 0 ? 0 : 1; }
     Application.Run(app);
    }
+   } while(Launcher.Reopen);
    return 0;
   } catch(Exception e) { if (args.Length == 0) MessageBox.Show(e.Message,"PCDS Enhanced"); return 1; }
  }
 }
-sealed class Launcher : Form {
+sealed partial class Launcher : Form {
  const string Fingerprint = "4ebc5a11f68e91db";
  const string TablesFormat = "8";
  const string SteamApiSha = "eb17909a76668cf9ae0b92a618a34a50f6c73d3a6787cb4dd8ce36a8b10bfb75";
  readonly string package = AppDomain.CurrentDomain.BaseDirectory;
  readonly TextBox game = new TextBox(), state = new TextBox(), log = new TextBox(), code = new TextBox();
- readonly CheckBox steam = new CheckBox { Text = "Steam-Koop aktivieren", AutoSize = true, Checked = true };
- readonly Button start = new Button { Text = "Starten", AutoSize = true }, stop = new Button { Text = "Speichern und stoppen", AutoSize = true, Enabled = false }, save = new Button { Text = "Jetzt speichern", AutoSize = true, Enabled = false }, import = new Button { Text = "JSON als Kopie übernehmen", AutoSize = true };
- readonly Label status = new Label { Text = "Bereit", AutoSize = true };
+ readonly CheckBox steam = new CheckBox { Text = T("steam"), AutoSize = true, Checked = true };
+ readonly Button start = new Button { Text = T("start"), AutoSize = true }, stop = new Button { Text = T("stop"), AutoSize = true, Enabled = false }, save = new Button { Text = T("save"), AutoSize = true, Enabled = false }, import = new Button { Text = T("import"), AutoSize = true };
+ readonly Label status = new Label { Text = T("ready"), AutoSize = true };
  readonly Label optionStatus=new Label{AutoSize=true}, loadedWorld=new Label{AutoSize=true}, selectedWorld=new Label{AutoSize=true};
- readonly Button applyOptions=new Button {Text="Übernehmen",AutoSize=true}, reloadOptions=new Button {Text="Für Datenordner laden",AutoSize=true}, useWorld=new Button{Text="Auswahl übernehmen",AutoSize=true};
- readonly ComboBox worldChoice=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,Width=510};
- readonly CheckBox pause=new CheckBox{Text="Welt ohne Spieler pausieren",AutoSize=true}, advanced=new CheckBox{Text="Erweiterte Optionen anzeigen",AutoSize=true};
+ readonly Button applyOptions=new Button {Text=T("apply"),AutoSize=true}, reloadOptions=new Button {Text=T("load"),AutoSize=true}, useWorld=new Button{Text=T("use"),AutoSize=true};
+ readonly ComboBox worldChoice=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,Width=485};
+ readonly CheckBox pause=new CheckBox{Text=T("pause"),AutoSize=true}, advanced=new CheckBox{Text=T("advanced"),AutoSize=true};
  readonly CheckBox[] dlcs=Array.ConvertAll(new[]{"Humble","Toxicity","Magnetaris"},s=>new CheckBox{Text=s,AutoSize=true});
  readonly NumericUpDown autosave=new NumericUpDown{Minimum=0,Maximum=1440,Width=86}, backups=new NumericUpDown{Minimum=0,Maximum=10000,Width=86}, backupEvery=new NumericUpDown{Minimum=0,Maximum=525600,Width=86}, maxPlayers=new NumericUpDown{Minimum=1,Maximum=100,Width=86};
  TableLayoutPanel editable; string loadedFolder,rulesSource,prefsSource,activeWorld; bool settingsReadable;
  FileStream worldSession;
  Process server; string token; int port; bool busy, stopping; int generation;
  public Launcher() {
-  Text="PCDS Enhanced | Windows-Vorschau · 2.210"; StartPosition=FormStartPosition.CenterScreen;
-  Font=new Font("Segoe UI",10); Size=new Size(850,600); MinimumSize=new Size(660,500);
+  Text=T("title"); StartPosition=FormStartPosition.CenterScreen;
+  Font=new Font("Segoe UI",10); Size=new Size(950,705); MinimumSize=new Size(660,500);
   BackColor=Color.White; AutoScaleMode=AutoScaleMode.Font;
-  game.Text=FindGame(); state.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PCDS-Enhanced","2.210");
+  game.Text=LastGame??FindGame(); state.Text=LastFolder??(File.Exists(Path.Combine(package,"portable.flag"))
+   ? Path.Combine(package,"Data")
+   : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PCDS-Enhanced","2.210"));
   var tabs=new TabControl{Dock=DockStyle.Fill};
-  Controls.Add(tabs); TableLayoutPanel layout, options, worlds;
-  Page(tabs,"Übersicht",out layout); Page(tabs,"Server-Optionen",out options); Page(tabs,"Welt",out worlds);
+  Controls.Add(tabs); AddLanguages(); TableLayoutPanel layout, options, worlds;
+  Page(tabs,T("overview"),out layout); Page(tabs,T("options"),out options); Page(tabs,T("world"),out worlds);
   layout.RowCount=7;
   for(int i=0;i<6;i++)layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
   layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));
   var title=new Label {Text="PCDS Enhanced", Font=new Font("Segoe UI",19,FontStyle.Bold), AutoSize=true, Margin=new Padding(3,3,3,5) };
   layout.Controls.Add(title);
-  layout.Controls.Add(new Label {Text="Windows-Vorschau für The Planet Crafter 2.210 · Steam-Build 27444506",AutoSize=true,Margin=new Padding(3,1,3,12)});
+  layout.Controls.Add(new Label {Text=T("build"),AutoSize=true,Margin=new Padding(3,1,3,12)});
 
 
   var actions=new FlowLayoutPanel {AutoSize=true,Dock=DockStyle.Fill,WrapContents=true,Margin=new Padding(0,8,0,4)};
   actions.Controls.AddRange(new Control[]{ start,save,stop }); layout.Controls.Add(actions);
   var join=new TableLayoutPanel {AutoSize=true,Dock=DockStyle.Fill,ColumnCount=3,Margin=new Padding(3,5,3,5)};
   join.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); join.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); join.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-  join.Controls.Add(new Label{Text="Steam-Joincode",AutoSize=true,Anchor=AnchorStyles.Left}); code.ReadOnly=true;code.Dock=DockStyle.Fill; join.Controls.Add(code);
-  var copy=new Button {Text="Kopieren",AutoSize=true}; copy.Click+=(o,e)=>{ if(code.TextLength>0) Clipboard.SetText(code.Text); }; join.Controls.Add(copy); layout.Controls.Add(join);
-  layout.Controls.Add(status); layout.Controls.Add(new Label { Text="Lokales Protokoll",AutoSize=true,Margin=new Padding(3,7,3,2) });
+  join.Controls.Add(new Label{Text=T("code"),AutoSize=true,Anchor=AnchorStyles.Left}); code.ReadOnly=true;code.Dock=DockStyle.Fill; join.Controls.Add(code);
+  var copy=new Button {Text=T("copy"),AutoSize=true}; copy.Click+=(o,e)=>{ if(code.TextLength>0) Clipboard.SetText(code.Text); }; join.Controls.Add(copy); layout.Controls.Add(join);
+  layout.Controls.Add(status); layout.Controls.Add(new Label { Text=T("log"),AutoSize=true,Margin=new Padding(3,7,3,2) });
   log.Multiline=true; log.ReadOnly=true; log.ScrollBars=ScrollBars.Vertical; log.WordWrap=false; log.Dock=DockStyle.Fill;
   log.Font=new Font("Consolas",9); layout.Controls.Add(log);
-  options.Controls.Add(new Label { Text="Diese Einstellungen gelten für alle Welten im gewählten Datenordner. Änderungen gelten ab dem nächsten Serverstart.", AutoSize=true,MaximumSize=new Size(700,0)});
-  options.Controls.Add(PathRow("Steam-Spielordner",game));
-  options.Controls.Add(PathRow("Spielstände & Daten",state));
+  options.Controls.Add(new Label { Text=T("scope"), AutoSize=true,MaximumSize=new Size(700,0)});
+  options.Controls.Add(PathRow(T("game"),game));
+  options.Controls.Add(PathRow(T("data"),state));
   options.Controls.Add(reloadOptions);
   editable=new TableLayoutPanel{AutoSize=true,Dock=DockStyle.Fill,ColumnCount=1,Margin=new Padding(0,8,0,0)};
   editable.Controls.Add(steam); editable.Controls.Add(pause);
-  editable.Controls.Add(Field("Automatisch speichern (Minuten)",autosave));
-  editable.Controls.Add(new Label{Text="0: nur manuell oder beim Stoppen. Pausieren hält die Spielzeit an; der Server bleibt erreichbar.",AutoSize=true,MaximumSize=new Size(690,0)});
+  editable.Controls.Add(Field(T("auto"),autosave));
+  editable.Controls.Add(new Label{Text=T("autoHelp"),AutoSize=true,MaximumSize=new Size(690,0)});
   editable.Controls.Add(advanced);
   var more=new TableLayoutPanel{AutoSize=true,Dock=DockStyle.Fill,ColumnCount=1,Visible=false};
-  more.Controls.Add(Field("Spielerlimit",maxPlayers)); more.Controls.Add(Field("Backups behalten (0 = keine)",backups)); more.Controls.Add(Field("Backup-Abstand (Min., bei Speicherung)",backupEvery));
-  var dlcRow=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill}; dlcRow.Controls.Add(new Label {Text="Eigene DLCs (Steam-Besitz)",AutoSize=true}); dlcRow.Controls.AddRange(dlcs);
+  more.Controls.Add(Field(T("limit"),maxPlayers)); more.Controls.Add(Field(T("keep"),backups)); more.Controls.Add(Field(T("interval"),backupEvery));
+  var dlcRow=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill}; dlcRow.Controls.Add(new Label {Text=T("dlc"),AutoSize=true}); dlcRow.Controls.AddRange(dlcs);
   more.Controls.Add(dlcRow); editable.Controls.Add(more);
   advanced.CheckedChanged+=(o,e)=>more.Visible=advanced.Checked;
   editable.Controls.Add(applyOptions);options.Controls.Add(editable);options.Controls.Add(optionStatus);
-  worlds.Controls.Add(new Label {Text="Eine Welt pro Server. Beim Wechsel wird keine Welt überschrieben.",AutoSize=true});
+  worlds.Controls.Add(new Label {Text=T("oneWorld"),AutoSize=true});
   worlds.Controls.Add(loadedWorld); worlds.Controls.Add(selectedWorld);
-  worlds.Controls.Add(worldChoice);worlds.Controls.Add(useWorld);worlds.Controls.Add(import);
-  worlds.Controls.Add(new Label{Text="world.json ist die Standardwelt. Eine importierte Welt wird als getrennte Kopie verwaltet.",AutoSize=true,MaximumSize=new Size(690,0)});
+  worlds.Controls.Add(worldChoice);
+  var worldActions=Row(worlds);worldActions.Controls.Add(useWorld);worldActions.Controls.Add(import);
+  worldActions.Controls.Add(manager); manager.Click+=(o,e)=>Manage();
+  worlds.Controls.Add(new Label{Text=T("default"),AutoSize=true,MaximumSize=new Size(690,0)});
   worldChoice.SelectedIndexChanged+=(o,e)=>UpdateWorldLabel();
-  state.TextChanged+=(o,e)=>{loadedFolder=null;settingsReadable=false;optionStatus.Text="Datenordner geändert. Bitte Optionen für den neuen Ordner laden.";Toggle();};
+  state.TextChanged+=(o,e)=>{loadedFolder=null;settingsReadable=false;optionStatus.Text=T("changed");Toggle();};
   reloadOptions.Click+=(o,e)=>ReloadOptions();applyOptions.Click+=(o,e)=>ApplyOptions();
   useWorld.Click+=(o,e)=>{if(!Idle||!settingsReadable)return; try{
     string folder=DataFolder(),rel=SelectedRelative();ManagedWorld(folder,rel);Directory.CreateDirectory(folder);
     using(LockFolder(folder))SetWorldChoice(folder,rel);
-    selectedWorld.Text="Nächster Start: "+rel+" (gespeichert)";
+    selectedWorld.Text=T("next")+rel+T("stored");
    }catch(Exception ex){Error(ex);}};
   tabs.SelectedIndexChanged+=(o,e)=>{if(Idle && !settingsReadable) ReloadOptions();};
   ReloadOptions();
   start.Click+=async (o,e)=>await StartServer();
   stop.Click+=async (o,e)=>await RequestStop();
-  save.Click+=async (o,e)=>{try {await Request("save", token, port); status.Text="Gespeichert.";} catch(Exception ex){Error(ex);}};
+  save.Click+=async (o,e)=>{try {await Request("save", token, port); status.Text=T("saved");} catch(Exception ex){Error(ex);}};
   import.Click+=(o,e)=>Import();
   FormClosing+=(o,e)=>{if(busy || server!=null) {e.Cancel=true; if(server!=null && !stopping) {
-      if(MessageBox.Show(this,"Der Server läuft noch. Welt speichern und den Server stoppen? Das Fenster bleibt bis dahin geöffnet.","PCDS",MessageBoxButtons.YesNo)==DialogResult.Yes) { var pending=RequestStop(); }
+      if(MessageBox.Show(this,T("close"),"PCDS",MessageBoxButtons.YesNo)==DialogResult.Yes) { var pending=RequestStop(); }
     } else System.Media.SystemSounds.Beep.Play(); }};
  }
  Control PathRow(string title,TextBox field) {
   var row=new TableLayoutPanel{ Dock=DockStyle.Fill, AutoSize=true, ColumnCount=3 };
-  row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,155));
+  row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,195));
   row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
   row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
   row.Controls.Add(new Label{Text=title,AutoSize=true,Anchor=AnchorStyles.Left});
   field.Dock=DockStyle.Fill; field.Anchor=AnchorStyles.Left|AnchorStyles.Right;
   row.Controls.Add(field);
-  var button=new Button{Text="Auswählen…",AutoSize=true};
+  var button=new Button{Text=T("browse"),AutoSize=true};
   button.Click+=(o,e)=>{if(busy || server!=null)return; using(var dlg=new FolderBrowserDialog()){
     dlg.Description=title; if(Directory.Exists(field.Text))dlg.SelectedPath=field.Text;
     if(dlg.ShowDialog(this)==DialogResult.OK)field.Text=dlg.SelectedPath;
@@ -136,7 +143,7 @@ sealed class Launcher : Form {
   using(var sha=SHA256.Create()) using(var file=File.OpenRead(path)) return BitConverter.ToString(sha.ComputeHash(file)).Replace("-","").ToLowerInvariant();
  }
  static string Quote(string s) {
-  if(s.IndexOf('"')>=0) throw new InvalidOperationException("Ungültiges Anführungszeichen in einem Pfad.");
+  if(s.IndexOf('"')>=0) throw new InvalidOperationException(T("quote"));
   int trailing=s.Length-s.TrimEnd('\\').Length; return "\""+s+new string('\\',trailing)+"\"";
  }
  static bool Below(string folder,string root) {
@@ -147,16 +154,16 @@ sealed class Launcher : Form {
  }
  static void CheckStateDestination(string folder,string gamePath) {
   if(Below(folder,gamePath) || Below(folder,SteamDirectory()))
-   throw new InvalidOperationException("Bitte einen separaten Datenordner außerhalb der Steam- und Spielinstallation auswählen.");
+   throw new InvalidOperationException(T("separate"));
   for(DirectoryInfo dir=new DirectoryInfo(folder);dir!=null;dir=dir.Parent) {
    if(dir.Name.Equals("steamapps",StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException("Der Datenordner darf nicht in einer Steam-Spielebibliothek liegen.");
+    throw new InvalidOperationException(T("library"));
    FileAttributes flags;
    try { flags=File.GetAttributes(dir.FullName); }
    catch(FileNotFoundException) { continue; }
    catch(DirectoryNotFoundException) { continue; }
    if((flags&FileAttributes.ReparsePoint)!=0)
-    throw new InvalidOperationException("Bitte einen lokalen Datenordner ohne Ordnerverknüpfungen auswählen.");
+    throw new InvalidOperationException(T("local"));
   }
  }
  static void CheckPluginFree(string folder) {
@@ -164,19 +171,19 @@ sealed class Launcher : Form {
   try { File.GetAttributes(plugins); }
   catch(FileNotFoundException) { return; }
   catch(DirectoryNotFoundException) { return; }
-  throw new InvalidOperationException("Diese Windows-Vorschau startet ohne WASM-Plugins. Bitte einen anderen Datenordner wählen. Der vorhandene Plugins-Ordner bleibt unverändert.");
+  throw new InvalidOperationException(T("plugins"));
  }
  static void CheckSnapshot(string world) {
   if(File.Exists(world+".snapshot") || Directory.Exists(world+".snapshot"))
-   throw new InvalidOperationException("Neben der Welt liegt eine Snapshot-Datei. Unter Linux sauber als regulären JSON-Spielstand speichern/exportieren. Den Snapshot nicht löschen.");
+   throw new InvalidOperationException(T("snapshot"));
  }
  void Toggle() {
   bool idle=Idle;
-  start.Enabled=idle && settingsReadable; import.Enabled=start.Enabled; game.ReadOnly=!idle; state.ReadOnly=!idle;
+  language.Enabled=idle; manager.Enabled=start.Enabled=idle && settingsReadable; import.Enabled=start.Enabled; game.ReadOnly=!idle; state.ReadOnly=!idle;
   editable.Enabled=idle && settingsReadable; worldChoice.Enabled=import.Enabled; useWorld.Enabled=import.Enabled; reloadOptions.Enabled=idle;
   stop.Enabled=server!=null && !stopping; save.Enabled=stop.Enabled;
  }
- void Error(Exception e) { string detail=e is PathTooLongException ? "Pfad zu lang. ZIP z. B. nach D:\\PCDS entpacken und D:\\PCDS-Daten als Datenordner wählen." : e.Message; status.Text="Fehler: "+detail; Append("Fehler: "+detail); }
+ void Error(Exception e) { string detail=e is PathTooLongException ? T("long") : e.Message; status.Text=T("error")+detail; Append(T("error")+detail); }
  void Append(string s) {
   if(IsDisposed || !IsHandleCreated)return;
   if(InvokeRequired) {try { BeginInvoke((Action)(()=>Append(s))); } catch(InvalidOperationException){}; return;}
@@ -189,21 +196,12 @@ sealed class Launcher : Form {
   if(!Idle || !settingsReadable)return;
   try {
    string folder=DataFolder();
-   using(var dlg=new OpenFileDialog{Title="Regulären Planet Crafter JSON-Spielstand als Kopie übernehmen",Filter="Spielstand (*.json)|*.json",CheckFileExists=true}){
+   using(var dlg=new OpenFileDialog{Title=T("pick"),Filter=T("filter")+" (*.json)|*.json",CheckFileExists=true}){
     if(dlg.ShowDialog(this)!=DialogResult.OK)return;
-    CheckSnapshot(dlg.FileName);
-    string name=Regex.Replace(Path.GetFileNameWithoutExtension(dlg.FileName),@"[^\p{L}\p{N}_ -]","-").Trim();
-    if(name.Length>42)name=name.Substring(0,42).TrimEnd();
-    string slug="Import-"+name+"-"+Guid.NewGuid().ToString("N").Substring(0,6);
     Directory.CreateDirectory(folder);
-    using(LockFolder(folder)) {
-     string container=Path.Combine(folder,"worlds");PlainPath(container);
-     string dest=Path.Combine(container,slug);PlainPath(dest);Directory.CreateDirectory(dest);
-     File.Copy(dlg.FileName,Path.Combine(dest,"world.json"),false);
-     SetWorldChoice(folder,@"worlds\"+slug+@"\world.json");
-    }
-    selectedWorld.Text="Nächster Start: "+SelectedRelative()+" (Kopie übernommen)";
-    status.Text="Spielstand als Kopie übernommen. Das Original wurde nicht geändert.";
+    using(LockFolder(folder)) ImportCopy(folder,dlg.FileName,Digest(dlg.FileName));
+    selectedWorld.Text=T("next")+SelectedRelative()+T("imported");
+    status.Text=T("copied");
    }
   } catch(Exception e) {Error(e);}
  }
@@ -211,7 +209,7 @@ sealed class Launcher : Form {
 static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLength=1024*1024, RecursionLimit=48 }; }
  Control Field(string title, Control field) {
   var row=new FlowLayoutPanel {AutoSize=true,Dock=DockStyle.Fill};
-  row.Controls.Add(new Label {Text=title, AutoSize=true, MinimumSize=new Size(247,24), TextAlign=ContentAlignment.MiddleLeft});
+  row.Controls.Add(new Label {Text=title, AutoSize=true, MinimumSize=new Size(290,28), TextAlign=ContentAlignment.MiddleLeft});
   row.Controls.Add(field); return row;
  }
  TabPage Page(TabControl tabs,string title,out TableLayoutPanel panel) {
@@ -221,25 +219,26 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
  }
  bool Idle {get{return !busy && server==null;}}
  string DataFolder() {
-  string folder=Path.GetFullPath(state.Text.Trim()); CheckStateDestination(folder,game.Text.Trim()); CheckPluginFree(folder);
-  if(Directory.Exists(Path.Combine(folder,"bin"))) throw new InvalidOperationException("Bitte einen eigenen Windows-Datenordner wählen, nicht die Linux-Installation.");
+  string folder=Path.GetFullPath(state.Text.Trim());
+  if(Below(folder,LocalSaves))throw new InvalidOperationException(T("separate")); CheckStateDestination(folder,game.Text.Trim()); CheckPluginFree(folder);
+  if(Directory.Exists(Path.Combine(folder,"bin"))) throw new InvalidOperationException(T("windows"));
   return folder;
  }
  static void PlainPath(string path) {
-  try { if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0) throw new InvalidOperationException("Keine Verknüpfungen im verwalteten Pfad verwenden: "+Path.GetFileName(path)); }
+  try { if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0) throw new InvalidOperationException(T("link")+Path.GetFileName(path)); }
   catch(FileNotFoundException){} catch(DirectoryNotFoundException){}
  }
  static FileStream LockFolder(string folder) {
   string file=Path.Combine(folder,".launcher-session.lock"); PlainPath(file);
   try {return new FileStream(file,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);}
-  catch(IOException e){throw new IOException("Der Datenordner wird bereits von einem anderen Launcher benutzt oder ist nicht beschreibbar.",e);}
+  catch(IOException e){throw new IOException(T("busy"),e);}
  }
  static string ExistingText(string path,int maxBytes=1024*1024) {
   PlainPath(path);
   try {
    using(var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read))
    using(var reader=new StreamReader(f,new UTF8Encoding(false,true),true)){
-    if(f.Length>maxBytes)throw new InvalidDataException("Datei zu groß: "+Path.GetFileName(path));
+    if(f.Length>maxBytes)throw new InvalidDataException(T("size")+Path.GetFileName(path));
     return reader.ReadToEnd();
    }
   } catch(FileNotFoundException){return null;} catch(DirectoryNotFoundException){return null;}
@@ -248,7 +247,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   if(value==null) return new Dictionary<string,object>(StringComparer.Ordinal);
   var parser=Json(); parser.MaxJsonLength=maxChars;
   var d=parser.DeserializeObject(value) as Dictionary<string,object>;
-  if(d==null) throw new InvalidDataException("Konfiguration muss ein JSON-Objekt sein.");
+  if(d==null) throw new InvalidDataException(T("json"));
   return d;
  }
  static Dictionary<string,object> Group(Dictionary<string,object> root,string key,bool create) {
@@ -257,18 +256,18 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    var d=new Dictionary<string,object>(); if(create)root[key]=d; return d;
   }
   var result=item as Dictionary<string,object>;
-  if(result==null)throw new InvalidDataException("Ungültige Gruppe in rules.json: "+key);
+  if(result==null)throw new InvalidDataException(T("group")+key);
   return result;
  }
  static object Value(Dictionary<string,object> group,string key,object fallback) {
   object value; return group.TryGetValue(key,out value)?value:fallback;
  }
  static bool Boolean(Dictionary<string,object> group,string key,bool fallback) {
-  object v=Value(group,key,fallback); if(!(v is bool))throw new InvalidDataException("Ungültiger Schalter: "+key); return (bool)v;
+  object v=Value(group,key,fallback); if(!(v is bool))throw new InvalidDataException(T("flag")+key); return (bool)v;
  }
  static int Number(Dictionary<string,object> group,string key,int fallback,NumericUpDown field) {
   object v=Value(group,key,fallback); if(!(v is int) || (int)v<field.Minimum || (int)v>field.Maximum)
-   throw new InvalidDataException("Ungültiger Zahlenwert: "+key); return (int)v;
+   throw new InvalidDataException(T("number")+key); return (int)v;
  }
  static readonly string[] DlcNames={"Humble","Toxicity","Magnetaris"};
  string SelectedRelative() {
@@ -277,10 +276,10 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
  string ManagedWorld(string folder,string relative) {
   if(relative=="world.json"){var main=Path.Combine(folder,relative);PlainPath(main);return main;}
   if(!Regex.IsMatch(relative,@"\Aworlds\\[\p{L}\p{N}_ -]{1,56}\\world\.json\z") || relative.Split('\\')[1].EndsWith(" "))
-   throw new InvalidDataException("Ungültige Auswahl im verwalteten Weltordner.");
+   throw new InvalidDataException(T("invalid"));
   var container=Path.Combine(folder,"worlds"); PlainPath(container);
   var world=Path.Combine(folder,relative); PlainPath(Path.GetDirectoryName(world)); PlainPath(world);
-  if(!File.Exists(world))throw new FileNotFoundException("Die ausgewählte Welt fehlt. Bitte Weltliste neu laden.");
+  if(!File.Exists(world))throw new FileNotFoundException(T("missing"));
   return world;
  }
  void RefreshWorlds(string folder,string keep) {
@@ -294,8 +293,8 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   int i=worldChoice.Items.IndexOf(keep??"");worldChoice.SelectedIndex=i<0?0:i; UpdateWorldLabel();
  }
  void UpdateWorldLabel() {
-  string persisted="world.json"; try {persisted=Value(ReadObject(prefsSource),"world","world.json") as string;} catch(ArgumentException){} catch(InvalidDataException){} selectedWorld.Text="Ausgewählt: "+SelectedRelative()+"   |   Nächster Start: "+(persisted??"world.json");
-  loadedWorld.Text=activeWorld==null?"Geladen: keine Welt":"Geladen: "+activeWorld;
+  string persisted="world.json"; try {persisted=Value(ReadObject(prefsSource),"world","world.json") as string;} catch(ArgumentException){} catch(InvalidDataException){} selectedWorld.Text=T("selected")+SelectedRelative()+Environment.NewLine+T("nextLabel").TrimStart(' ','·','|')+(persisted??"world.json");
+  loadedWorld.Text=activeWorld==null?T("none"):T("loaded")+activeWorld;
  }
  void ReloadOptions() {
   if(!Idle)return;
@@ -312,16 +311,16 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    backupEvery.Value=Number(sv,"backupMinutes",60,backupEvery);
    maxPlayers.Value=Number(lim,"maxPlayers",16,maxPlayers);
    var raw=Value(w,"dlcPlanets",new object[0]) as object[];
-   if(raw==null || raw.Any(x=>!(x is string)))throw new InvalidDataException("world.dlcPlanets muss eine Namensliste sein.");
+   if(raw==null || raw.Any(x=>!(x is string)))throw new InvalidDataException(T("list"));
    for(int i=0;i<dlcs.Length;i++) dlcs[i].Checked=raw.Contains(DlcNames[i]);
    RefreshWorlds(folder,Value(prefs,"world","world.json") as string);
    loadedFolder=folder; settingsReadable=true;
-   optionStatus.Text="Geladen. Änderungen gelten beim nächsten Start nach „Übernehmen“.";
-  }catch(Exception e){optionStatus.Text="Nicht geladen: "+e.Message;}
+   optionStatus.Text=T("settings");
+  }catch(Exception e){optionStatus.Text=T("failed")+e.Message;}
   Toggle();
  }
  static void AtomicConfig(string path,string previous,Dictionary<string,object> value) {
-  if(ExistingText(path)!=previous)throw new IOException("Konfiguration wurde außerhalb des Launchers geändert. Bitte neu laden.");
+  if(ExistingText(path)!=previous)throw new IOException(T("conflict"));
   var temp=path+"."+Guid.NewGuid().ToString("N").Substring(0,12)+".tmp";
   try{
    byte[] data=new UTF8Encoding(false).GetBytes(Json().Serialize(value)+Environment.NewLine);
@@ -333,11 +332,11 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   if(!Idle || !settingsReadable)return;
   try{
    string folder=DataFolder();
-   if(!String.Equals(folder,loadedFolder,StringComparison.OrdinalIgnoreCase))throw new IOException("Bitte zuerst Optionen für den neuen Datenordner laden.");
+   if(!String.Equals(folder,loadedFolder,StringComparison.OrdinalIgnoreCase))throw new IOException(T("reload"));
    Directory.CreateDirectory(folder);
    using(LockFolder(folder)) {
     var path=Path.Combine(folder,"rules.json"); var pp=Path.Combine(folder,"launcher-settings.json");
-    if(ExistingText(path)!=rulesSource || ExistingText(pp)!=prefsSource)throw new IOException("Konfiguration wurde verändert. Bitte neu laden.");
+    if(ExistingText(path)!=rulesSource || ExistingText(pp)!=prefsSource)throw new IOException(T("stale"));
     var r=ReadObject(rulesSource); var w=Group(r,"world",true);var s=Group(r,"save",true); var l=Group(r,"limits",true);
     w["pauseWhenEmpty"]=pause.Checked;
     var prior=(object[])Value(w,"dlcPlanets",new object[0]);
@@ -350,8 +349,8 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
     AtomicConfig(pp,prefsSource,pref);
     prefsSource=ExistingText(pp);
    }
-   optionStatus.Text="Übernommen. Gilt beim nächsten Start.";
-  }catch(Exception e){optionStatus.Text="Nicht vollständig übernommen: "+e.Message; Error(e);}
+   optionStatus.Text=T("applied");
+  }catch(Exception e){optionStatus.Text=T("incomplete")+e.Message; Error(e);}
  }
  void SetWorldChoice(string folder,string rel) {
   var path=Path.Combine(folder,"launcher-settings.json"); var old=ExistingText(path);var p=ReadObject(old);p["world"]=rel;
@@ -361,7 +360,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   var update=Group(rules,"update",false);var chat=Group(rules,"chat",false);var copy=Group(rules,"backup",false);
   if(Boolean(update,"auto",false) || new[]{"exec","webhooks"}.Any(k=>chat.ContainsKey(k) && (!(chat[k] is object[]) || ((object[])chat[k]).Length>0)) ||
      !String.IsNullOrEmpty(Value(copy,"s3Bucket","") as string))
-   throw new InvalidOperationException("Diese portable Vorschau startet keine automatischen Updates, Chat-Hooks oder externen Backups. Bitte einen eigenen Datenordner wählen.");
+   throw new InvalidOperationException(T("external"));
  }
  const string CrateUrl = "https://static.crates.io/crates/steamworks-sys/steamworks-sys-0.13.0.crate";
  const string CrateSha = "ae139f051204a4af015d4f0ed3a1f7a51020d03a44c7cf249168c543d88131e9";
@@ -372,16 +371,16 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
  }
  static void ValidateDll(byte[] bytes) {
   if(bytes.Length<65536 || bytes.Length>DllLimit || BytesHash(bytes)!=SteamApiSha)
-   throw new InvalidDataException("Steamworks-DLL stimmt nicht mit der geprüften x64-Version überein.");
-  if(bytes[0]!=77 || bytes[1]!=90) throw new InvalidDataException("Kein Windows-PE.");
+   throw new InvalidDataException(T("dllHash"));
+  if(bytes[0]!=77 || bytes[1]!=90) throw new InvalidDataException(T("pe"));
   int at=BitConverter.ToInt32(bytes,60);
   if(at<64 || at>bytes.Length-26 || BitConverter.ToUInt32(bytes,at)!=0x00004550
      || BitConverter.ToUInt16(bytes,at+4)!=0x8664 || BitConverter.ToUInt16(bytes,at+24)!=0x20b)
-   throw new InvalidDataException("Die DLL ist kein Windows-x64-PE.");
+   throw new InvalidDataException(T("x64"));
  }
  static byte[] ReadLocalDll(string path) {
   using(var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)) {
-   if(stream.Length<65536 || stream.Length>DllLimit) throw new InvalidDataException("Unerwartete Größe der Steamworks-DLL.");
+   if(stream.Length<65536 || stream.Length>DllLimit) throw new InvalidDataException(T("dllSize"));
    byte[] bytes=new byte[(int)stream.Length];
    ReadExact(stream,bytes,bytes.Length);
    ValidateDll(bytes); return bytes;
@@ -391,13 +390,13 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   int at=0;
   while(at<count) {
    int nr=stream.Read(buf,at,count-at);
-   if(nr==0) throw new EndOfStreamException("Steamworks-Archiv ist unvollständig.");
+   if(nr==0) throw new EndOfStreamException(T("archive"));
    at+=nr;
   }
  }
  static byte[] ExtractPinnedDll(byte[] crate) {
   if(crate.Length>CrateLimit || BytesHash(crate)!=CrateSha)
-   throw new InvalidDataException("Prüfsumme des Steamworks-Pakets stimmt nicht. Nichts installiert.");
+   throw new InvalidDataException(T("checksum"));
   using(var raw=new MemoryStream(crate,false))
   using(var tar=new System.IO.Compression.GZipStream(raw,System.IO.Compression.CompressionMode.Decompress)) {
    byte[] hdr=new byte[512], scratch=new byte[8192], result=null;
@@ -409,11 +408,11 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
     // Match one regular member in the pinned archive. All other data are only skipped.
     long size=Convert.ToInt64(Encoding.ASCII.GetString(hdr,124,12).Trim(' ','\0'),8);
     if(size<0 || size>ScanLimit || seen>ScanLimit-size-512)
-     throw new InvalidDataException("Steamworks-Archiv überschreitet das Entpacklimit.");
+     throw new InvalidDataException(T("unpack"));
     int padding=(int)((512-(size%512))%512);
     if(name==CrateMember) {
      if(result!=null || (hdr[156]!=0 && hdr[156]!='0') || size<65536 || size>DllLimit)
-      throw new InvalidDataException("Unerwarteter Steamworks-Dateieintrag im Archiv.");
+      throw new InvalidDataException(T("member"));
      result=new byte[(int)size]; ReadExact(tar,result,result.Length);
     } else {
      for(long remain=size;remain>0;) {
@@ -422,7 +421,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
     }
     ReadExact(tar,scratch,padding); seen+=size+padding;
    }
-   if(result==null)throw new FileNotFoundException("Geprüfte Steamworks-DLL fehlt im Archiv.");
+   if(result==null)throw new FileNotFoundException(T("absent"));
    ValidateDll(result); return result;
   }
  }
@@ -435,13 +434,13 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   var watch=Stopwatch.StartNew();
   using(var response=(HttpWebResponse)req.GetResponse()) {
    if(response.StatusCode!=HttpStatusCode.OK || response.ContentLength>CrateLimit)
-    throw new IOException("Unerwartete Antwort des Steamworks-Paketservers.");
+    throw new IOException(T("response"));
    using(var stream=response.GetResponseStream()) using(var content=new MemoryStream()) {
     byte[] b=new byte[32768];
     while(true) {
-     if(watch.Elapsed>TimeSpan.FromSeconds(60)) throw new TimeoutException("Steamworks-Download hat zu lange gedauert.");
+     if(watch.Elapsed>TimeSpan.FromSeconds(60)) throw new TimeoutException(T("timeout"));
      int read=stream.Read(b,0,b.Length); if(read==0)break;
-     if(content.Length+read>CrateLimit) throw new IOException("Steamworks-Download überschreitet das Größenlimit.");
+     if(content.Length+read>CrateLimit) throw new IOException(T("downloadLimit"));
      content.Write(b,0,read);
     }
     return ExtractPinnedDll(content.ToArray());
@@ -465,8 +464,8 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   string cached=Path.Combine(folder,"dependencies","steam_api64.dll");
   if(File.Exists(cached)) {
    try { await Task.Run(()=>ReadLocalDll(cached)); }
-   catch(InvalidDataException e) { throw new InvalidOperationException("Die Steamworks-DLL im Datenordner ist beschädigt oder falsch. Wähle einen neuen Datenordner.",e); }
-   Append("Steamworks: geprüfter lokaler Cache."); return cached;
+   catch(InvalidDataException e) { throw new InvalidOperationException(T("corrupt"),e); }
+   Append(T("cache")); return cached;
   }
   string[] local={
    Path.Combine(package,"steam_api64.dll"),
@@ -484,37 +483,37 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    return null;
   });
   if(found!=null) {
-   Append("Steamworks: passende lokale DLL gefunden und geprüft."); return cached;
+   Append(T("found")); return cached;
   }
-  var answer=MessageBox.Show(this,"Keine kompatible Steamworks-DLL lokal gefunden.\n\nJetzt das geprüfte Paket automatisch von crates.io laden (ca. 5 MB, kein Login)?\n\nJa: automatisch laden · Nein: lokale DLL auswählen · Abbrechen: nichts laden.",
-   "Steamworks einmalig einrichten",MessageBoxButtons.YesNoCancel,MessageBoxIcon.Question);
-  if(answer==DialogResult.Cancel) throw new OperationCanceledException("Steamworks-Einrichtung abgebrochen.");
+  var answer=MessageBox.Show(this,T("consent"),
+   T("once"),MessageBoxButtons.YesNoCancel,MessageBoxIcon.Question);
+  if(answer==DialogResult.Cancel) throw new OperationCanceledException(T("cancelled"));
   if(answer==DialogResult.Yes) {
-   status.Text="Steamworks wird einmalig geladen und geprüft …";
+   status.Text=T("fetching");
    try {
     await Task.Run(()=>AdoptDll(DownloadPinnedDll(),cached));
-    Append("Steamworks: aus dem gepinnten Paket von crates.io geladen und geprüft.");
+    Append(T("checked"));
     return cached;
    } catch(Exception e) {
-    Append("Steamworks-Download fehlgeschlagen: "+e.Message);
-    var useLocal=MessageBox.Show(this,"Automatischer Steamworks-Download fehlgeschlagen. Jetzt eine kompatible lokale DLL auswählen?\n\n"+e.Message,
-     "Steamworks einrichten",MessageBoxButtons.YesNo,MessageBoxIcon.Warning);
+    Append(T("dlFailed")+e.Message);
+    var useLocal=MessageBox.Show(this,T("manual")+e.Message,
+     T("setup"),MessageBoxButtons.YesNo,MessageBoxIcon.Warning);
     if(useLocal!=DialogResult.Yes) throw;
    }
   }
   using(var dlg=new OpenFileDialog{
-    Title="Kompatible lokale steam_api64.dll aus dem Steamworks-SDK auswählen",
+    Title=T("chooseDll"),
     Filter="Steamworks-DLL (steam_api64.dll)|steam_api64.dll",CheckFileExists=true}){
    if(dlg.ShowDialog(this)!=DialogResult.OK)
-    throw new OperationCanceledException("Keine lokale Steamworks-DLL ausgewählt. Siehe START-HERE.de.txt im Paketordner.");
+    throw new OperationCanceledException(T("noDll"));
    string chosen=dlg.FileName;
    await Task.Run(()=>AdoptDll(ReadLocalDll(chosen),cached));
-   Append("Steamworks: ausgewählte lokale DLL geprüft."); return cached;
+   Append(T("dllOk")); return cached;
   }
  }
  string Stage(string folder,string dll) {
-  string exe=Path.Combine(package,"pcds.exe"); if(!File.Exists(exe)) throw new FileNotFoundException("pcds.exe fehlt im Paketordner.");
-  if(FileHash(dll)!=SteamApiSha) throw new InvalidOperationException("Prüfsumme der lokalen Steamworks-DLL stimmt nicht.");
+  string exe=Path.Combine(package,"pcds.exe"); if(!File.Exists(exe)) throw new FileNotFoundException(T("exe"));
+  if(FileHash(dll)!=SteamApiSha) throw new InvalidOperationException(T("wrongHash"));
   string key=FileHash(exe).Substring(0,12)+"-"+FileHash(dll).Substring(0,12);
   string runtime=Path.Combine(folder,"runtime",key);
   Directory.CreateDirectory(runtime);
@@ -528,7 +527,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    try{File.Copy(from,tmp,false); try{File.Move(tmp,to);} catch(IOException){if(!File.Exists(to))throw;} }
    finally{if(File.Exists(tmp))File.Delete(tmp);}
   }
-  if(FileHash(from)!=FileHash(to)) throw new InvalidOperationException("Prüfsumme im Laufzeitordner stimmt nicht: "+Path.GetFileName(to));
+  if(FileHash(from)!=FileHash(to)) throw new InvalidOperationException(T("runtime")+Path.GetFileName(to));
  }
  ProcessStartInfo Command(string exe,string args,string folder,bool useSteam,int adminPort,string secret) {
   var info=new ProcessStartInfo(exe,args){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,WorkingDirectory=Path.GetDirectoryName(exe),
@@ -546,44 +545,44 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
   using(var p=new Process {StartInfo=info}) {
    p.OutputDataReceived+=(o,e)=>{if(e.Data!=null)Append(e.Data);};
    p.ErrorDataReceived+=(o,e)=>{if(e.Data!=null)Append(e.Data);};
-   if(!p.Start())throw new InvalidOperationException("Einrichtung konnte nicht gestartet werden.");
+   if(!p.Start())throw new InvalidOperationException(T("setupStart"));
    p.BeginOutputReadLine(); p.BeginErrorReadLine();
    await Task.Run(()=>p.WaitForExit());
-   if(p.ExitCode!=0) throw new InvalidOperationException("Einrichtung fehlgeschlagen (Exit "+p.ExitCode+"). Details stehen im Protokoll.");
+   if(p.ExitCode!=0) throw new InvalidOperationException(T("setupExit")+p.ExitCode+T("detail"));
   }
  }
  async Task StartServer() {
   if(!Idle || !settingsReadable)return;
-  busy=true; Toggle(); code.Clear(); status.Text="Einrichtung wird geprüft …";
+  busy=true; Toggle(); code.Clear(); status.Text=T("checking");
   Process pending=null;
   try {
    string gamePath=Path.GetFullPath(game.Text.Trim()), folder=DataFolder();
-   if(!File.Exists(Path.Combine(gamePath,"Planet Crafter.exe"))) throw new InvalidOperationException("Bitte den lokalen Steam-Ordner von The Planet Crafter wählen.");
+   if(!File.Exists(Path.Combine(gamePath,"Planet Crafter.exe"))) throw new InvalidOperationException(T("locate"));
    string manifest=Path.GetFullPath(Path.Combine(gamePath,@"..\..\appmanifest_1284190.acf"));
    if(!File.Exists(manifest) || !Regex.IsMatch(File.ReadAllText(manifest),"\"buildid\"\\s*\"27444506\""))
-    throw new InvalidOperationException("Diese Vorschau benötigt die Steam-Installation mit Build 27444506 (Spiel 2.210).");
+    throw new InvalidOperationException(T("version"));
    Directory.CreateDirectory(folder);
    worldSession=LockFolder(folder);
    var p=ReadObject(ExistingText(Path.Combine(folder,"launcher-settings.json")));
    var r=ReadObject(ExistingText(Path.Combine(folder,"rules.json")));
    CheckExternalControls(r);
    string relative=Value(p,"world","world.json") as string;
-   if(relative==null)throw new InvalidDataException("Ungültige Weltwahl. Bitte Welt neu auswählen.");
+   if(relative==null)throw new InvalidDataException(T("reselect"));
    string world=ManagedWorld(folder,relative); CheckSnapshot(world);
    string tables=TablesDirectory(folder);
    bool useSteam=Boolean(p,"steam",true);
    string dll=await ChooseSteamApi(folder,gamePath);
    string exe=await Task.Run(()=>Stage(folder,dll));
    if(!File.Exists(Path.Combine(tables,"buildid"))) {
-    if(Directory.Exists(tables)) throw new InvalidOperationException("Die Spieltabellen sind unvollständig. Bitte einen anderen Datenordner wählen.");
-    Append("Lese Spieltabellen im neuen Format "+TablesFormat+" aus der lokalen Steam-Installation ein.");
+    if(Directory.Exists(tables)) throw new InvalidOperationException(T("tables"));
+    Append(T("read")+TablesFormat+T("from"));
     string staging=Path.Combine(folder,"tables-prep-"+Guid.NewGuid().ToString("N"));
     await CheckedCommand(Command(exe,"read-game "+Quote(gamePath)+" "+Quote(staging),folder,false,0,null));
     CheckTables(staging); Directory.Move(staging,tables);
    }
    CheckTables(tables);
    if(!File.Exists(world)) await CheckedCommand(Command(exe,"new-save "+Quote(world)+" "+Quote(tables),folder,false,0,null));
-   if(!File.Exists(world)) throw new InvalidOperationException("Die Einrichtung hat keinen Spielstand erzeugt.");
+   if(!File.Exists(world)) throw new InvalidOperationException(T("noSave"));
    CheckPluginFree(folder);
    var listener=new TcpListener(IPAddress.Loopback,0); listener.Start();
    try{port=((IPEndPoint)listener.LocalEndpoint).Port;} finally{listener.Stop();}
@@ -594,9 +593,9 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    pending.OutputDataReceived+=(o,e)=>{if(e.Data!=null)Append(e.Data);}; pending.ErrorDataReceived+=(o,e)=>{if(e.Data!=null)Append(e.Data);};
    pending.Exited+=(o,e)=>{try {BeginInvoke((Action)(()=>Finished(run,(Process)o)));}catch(InvalidOperationException){}};
    server=pending; activeWorld=relative;UpdateWorldLabel();
-   if(!pending.Start())throw new InvalidOperationException("Der Server konnte nicht gestartet werden.");
+   if(!pending.Start())throw new InvalidOperationException(T("noStart"));
    pending.BeginOutputReadLine(); pending.BeginErrorReadLine(); pending=null;
-   status.Text=useSteam?"Gestartet. Joincode folgt bei erfolgreicher Steam-Anmeldung.":"Gestartet. Offline: keine Spieler können beitreten.";
+   status.Text=useSteam?T("online"):T("offline");
   }catch(Exception e){
    if(pending!=null) {
     bool active=false; try{active=!pending.HasExited;}catch(InvalidOperationException){}
@@ -611,9 +610,9 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
  internal static void CheckTables(string folder) {
   PlainPath(folder);
   if(!File.Exists(Path.Combine(folder,"netdata.json")) || (ExistingText(Path.Combine(folder,"buildid"))??"").Trim()!=Fingerprint)
-   throw new InvalidOperationException("Die eingelesenen Spieldaten sind nicht der erwartete 2.210-Build.");
+   throw new InvalidOperationException(T("mismatch"));
   if((ExistingText(Path.Combine(folder,"tables-format"))??"").Trim()!=TablesFormat)
-   throw new InvalidOperationException("Die Spieltabellen haben nicht Format "+TablesFormat+". Der alte Spielstand wird nicht geändert.");
+   throw new InvalidOperationException(T("format")+TablesFormat+T("intact"));
   var counts=new Dictionary<string,int>{{"Prime",156},{"Humble",76},{"Selenea",11},{"Toxicity",142},{"Aqualis",52},{"Skeo",98},{"Magnetaris",145}};
   var water=new Dictionary<string,object>[0];
   foreach(var pair in counts) {
@@ -623,18 +622,18 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    var surfaces=rows==null ? new Dictionary<string,object>[0] : rows.Cast<object>().OfType<Dictionary<string,object>>().ToArray();
    if(surfaces.Length!=pair.Value || surfaces.Any(r=>!Object.Equals(Value(r,"ignoreForEnergyDetection",null),true) ||
        !(Value(r,"box",null) is Dictionary<string,object>)))
-    throw new InvalidOperationException("Wasserflächen unvollständig für "+pair.Key+".");
+    throw new InvalidOperationException(T("water")+pair.Key+".");
    if(pair.Key=="Magnetaris") {
     var links=Value(scene,"linkedSpawns",null) as System.Collections.IEnumerable;
     if(links==null || links.Cast<object>().OfType<Dictionary<string,object>>().Count()!=19)
-     throw new InvalidOperationException("Die 19 Szenenverknüpfungen für Magnetaris fehlen oder sind unvollständig.");
+     throw new InvalidOperationException(T("links"));
    }
    if(pair.Key=="Humble") water=surfaces;
   }
   if(water.Count(HumbleIceMountain)!=1)
-   throw new InvalidOperationException("Die dynamische Humble-Wasserfläche IceMountain fehlt oder ist nicht eindeutig.");
+   throw new InvalidOperationException(T("ice"));
   if(water.Count(HumbleCrystalFields)!=1)
-   throw new InvalidOperationException("Die dynamische Humble-Wasserfläche CrystalFields fehlt oder ist nicht eindeutig.");
+   throw new InvalidOperationException(T("crystal"));
  }
  static bool HumbleIceMountain(Dictionary<string,object> row) {
   return HumbleWaterSurface(row,"TerraformStage7-Herbs","TerraformStage8-Trees",
@@ -681,7 +680,7 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
  void Finished(int run,Process process) {
   if(run!=generation || server!=process)return;
   int result=process.ExitCode; process.Dispose(); server=null; if(worldSession!=null){worldSession.Dispose();worldSession=null;} activeWorld=null;UpdateWorldLabel(); token=null; stopping=false; code.Clear();
-  status.Text=result==0?"Server beendet.":"Server beendet (Exit "+result+"). Bitte das Protokoll prüfen.";
+  status.Text=result==0?T("ended"):T("exit")+result+T("details");
   Toggle();
  }
  static Task Request(string action,string secret,int adminPort) {
@@ -689,19 +688,19 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    var req=(HttpWebRequest)WebRequest.Create("http://127.0.0.1:"+adminPort+"/api/"+action);
    req.Method="POST"; req.Proxy=null; req.Timeout=8000; req.ReadWriteTimeout=8000; req.AllowAutoRedirect=false;
    req.Headers[HttpRequestHeader.Authorization]="Bearer "+secret; req.ContentLength=0;
-   using(var response=(HttpWebResponse)req.GetResponse()) if((int)response.StatusCode>=300)throw new IOException("Unerwartete Antwort "+response.StatusCode);
+   using(var response=(HttpWebResponse)req.GetResponse()) if((int)response.StatusCode>=300)throw new IOException(T("unexpected")+response.StatusCode);
   });
  }
  async Task RequestStop() {
   if(server==null || stopping)return;
   int run=generation;
-  stopping=true; Toggle(); status.Text="Speichern und beenden …";
+  stopping=true; Toggle(); status.Text=T("saving");
   try{
    await Request("stop",token,port);
-   if(run==generation && server!=null)status.Text="Stopp angefordert. Warte auf den Server …";
+   if(run==generation && server!=null)status.Text=T("waiting");
    await Task.Delay(TimeSpan.FromSeconds(65));
    if(run==generation && server!=null) {
-    stopping=false; Toggle(); status.Text="Der Server läuft noch. Protokoll prüfen; es wurde nichts erzwungen.";
+    stopping=false; Toggle(); status.Text=T("running");
    }
   }catch(Exception e){if(run==generation && server!=null){stopping=false;Toggle();Error(e);}}
  }
