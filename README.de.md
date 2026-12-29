@@ -1,8 +1,12 @@
-# PCDS Enhanced
+# The Planet Crafter Dedicated Server für Windows und Linux – PCDS Enhanced
 
-[English](README.md) · **Deutsch** · [Français](README.fr.md) · [Windows-Vorschau 8](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.0-preview.8) · [Linux-Vorschau 8](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.0-preview.8) · [Testberichte und Fragen](https://github.com/t8ls/pcds-enhanced/issues/9)
+**[0.9.0 Beta 1](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.0-preview.8)** · [Projektseite](https://t8ls.github.io/pcds-enhanced/de/) · [Neueste Version](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Problem melden](https://github.com/t8ls/pcds-enhanced/issues/new)
+
+[English](README.md) · **Deutsch** · [Français](README.fr.md) · [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/download/v0.9.0-preview.8/pcds-enhanced-0.9.0-preview.8-windows-x64-tpc2.210-steam27444506.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/download/v0.9.0-preview.8/pcds-enhanced-v0.9.0-preview.8-tpc2.210-steam27444506-g6d1d53df914c-linux-x86_64.zip) · [Testberichte und Fragen](https://github.com/t8ls/pcds-enhanced/issues/9)
 
 Ein Community-Fork von [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server) für eine gemeinsame Welt, die erreichbar bleibt, wenn der ursprüngliche Host das Spiel schließt. Die Beta zielt auf **The Planet Crafter 2.210** (Steam-Build **27444506**). Mitspieler nutzen den **unveränderten Steam-Client**.
+
+Beta 1 ist der unveränderte Preview-8-Build. Wer Preview 8 nutzt, braucht kein Update. Der Betreiber hat erfolgreiche Praxistests bestätigt, zuletzt auf Prime. Automatisierte Tests deckten sieben Planeten ab.
 
 ## Warum es den Fork gibt
 
@@ -30,8 +34,8 @@ Wählt das Paket für den **Rechner, der den Server hostet**. Mitspieler treten 
 
 | Weg | So geht’s los |
 | --- | --- |
-| **Windows x64, natives portables ZIP** | [Windows-Vorschau 8](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.0-preview.8). In einen beschreibbaren Ordner entpacken und `PCDS-Launcher.exe` öffnen. Steam-Spielordner und getrennten Datenordner wählen, eine Testwelt anlegen oder eine JSON-Kopie importieren, dann starten und den Joincode kopieren. Ohne WSL, Docker oder VM. |
-| **Linux x86_64, natives Release** | [Linux-Vorschau 8](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.0-preview.8). Auf dem Linux-Host entpacken und `bash pcds-setup.sh` starten. Für glibc ab 2.35, optional mit Systemdienst. Siehe [Linux-Installation und Upgrade](INSTALL.de.md). |
+| **Windows x64, natives portables ZIP** | [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/download/v0.9.0-preview.8/pcds-enhanced-0.9.0-preview.8-windows-x64-tpc2.210-steam27444506.zip). In einen beschreibbaren Ordner entpacken und `PCDS-Launcher.exe` öffnen. Steam-Spielordner und getrennten Datenordner wählen, eine Testwelt anlegen oder eine JSON-Kopie importieren, dann starten und den Joincode kopieren. Ohne WSL, Docker oder VM. |
+| **Linux x86_64, natives Release** | [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/download/v0.9.0-preview.8/pcds-enhanced-v0.9.0-preview.8-tpc2.210-steam27444506-g6d1d53df914c-linux-x86_64.zip). Auf dem Linux-Host entpacken und `bash pcds-setup.sh` starten. Für glibc ab 2.35, optional mit Systemdienst. Siehe [Linux-Installation und Upgrade](INSTALL.de.md). |
 | **Lokale Entwicklungs-VM** | Nur für Entwicklung und isolierte Tests. Sie ist kein Installationsweg und in keinem Download enthalten. Siehe [Entwicklung und Plattformen](docs/platforms-and-development.md). |
 
 **Windows braucht:** Windows x64, .NET Framework 4.8, die Microsoft Visual C++ x64-Laufzeit und das passende Spiel aus der eigenen Steam-Bibliothek. Das ZIP enthält weder Spieldateien noch Valve-DLLs. Der Launcher erklärt, wie ihr die passende Steamworks-DLL lokal bezieht oder auswählt. Windows-Vorschau 8 ist für Steam-Koop im Vordergrund gedacht, mit lokaler Admin-Schnittstelle. Keine Drittanbieter-WASM-Plugins, Linux-Hot-Updates oder direkten IP-Beitritte. Siehe [Windows-Kurzanleitung](packaging/windows/START-HERE.de.txt) und [Hinweise zum Paket](packaging/windows/README.md).
@@ -42,6 +46,31 @@ Schreibt in [Testberichte und Fragen](https://github.com/t8ls/pcds-enhanced/issu
 
 - [Release-Checkliste](packaging/beta/RELEASE-CHECKLIST.md)
 - [Original-PCDS-Dokumentation](README.upstream.md) zur Architektur und als Referenz. Ihr Installer installiert das Originalprojekt, nicht diesen Fork.
+
+## Häufige Fragen
+
+**Müssen Mitspieler eine Mod installieren?**
+
+Alle spielen mit dem unveränderten Steam-Client. Die Windows-Version nutzt Steam-Einladungen und unterstützt keinen direkten Beitritt per IP.
+
+**Kann ich meinen Spielstand übernehmen?**
+
+Sichere das Original. Importiere eine JSON-Kopie in einen separaten Datenordner. Ob du die Welt später wieder im Originalspiel nutzen kannst, ist nicht garantiert.
+
+**Kann die Welt pausieren, wenn niemand spielt?**
+
+Ja. Aktiviere im Windows-Launcher „Welt ohne Spieler pausieren“. Die Spielzeit steht dann still und der Server bleibt erreichbar.
+
+<details>
+<summary>Windows · Server-Optionen / Übersicht</summary>
+
+Windows-Launcher mit Beispielpfaden. Zum Vergrößern das Bild öffnen.
+
+![Server-Optionen](https://t8ls.github.io/pcds-enhanced/launcher-1.png)
+
+![Übersicht](https://t8ls.github.io/pcds-enhanced/launcher-0.png)
+
+</details>
 
 ## Danksagung und Lizenz
 
