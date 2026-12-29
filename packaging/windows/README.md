@@ -10,6 +10,10 @@ powershell -NoProfile -File .\packaging\windows\build-launcher.ps1
 The WinExe launcher's compilation command is recorded in that script.
 Compiler/build identity can affect the hash; verify shipped bytes against BUILD-INFO.json.
 
+The launcher version is independent of the server and game versions. Set Release and Beta in Launcher.cs for a beta build. The window title and Windows product version display 0.9.2 Beta 2 for build 0.9.2.2.
+
+The build embeds Launcher.ico for Windows Explorer and the launcher windows. To change the artwork, edit Launcher.svg and run `node packaging/windows/build-icon.cjs` with sharp 0.35.5 available. Commit the regenerated ICO with the SVG. Building the launcher from the checked-in icon requires only the normal .NET tools.
+
 ## Build the server
 Use Rust 1.100.1 for x86_64-pc-windows-msvc with the Visual Studio 2022
 x64 native tools (MSVC 14.44.35207 used for the preview). Change to

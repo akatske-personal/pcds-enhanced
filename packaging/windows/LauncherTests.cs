@@ -30,6 +30,7 @@ sealed partial class Launcher {
     ui.language.SelectedIndex=Array.IndexOf(ui.codes,lang);
     commit.Invoke(ui.language,new object[]{EventArgs.Empty});
     Application.DoEvents();
+    Assert(ui.Text.Contains("Launcher "+Program.LauncherVersion) && ui.Text.Contains("The Planet Crafter 2.210"),"window version "+lang);
     Assert(Current==lang && ReadLanguage()==lang && ui.start.Text==T("start") && tabs.TabPages[1].Text==T("options"),"live captions "+lang);
     Assert(ui.Handle==handle && tabs.SelectedIndex==1 && ui.advanced.Checked && ui.autosave.Value==123 && ui.game.Text=="unsaved game path","live edits");
     Assert(ui.log.Text=="history" && ui.code.Text=="123456" && ui.SelectedRelative()==world && ui.selectedWorld.Text.Contains(world),"live session");
@@ -92,6 +93,9 @@ sealed partial class Launcher {
  [STAThread] static int Main(string[] samples){
   try{
    Application.EnableVisualStyles();
+   var version=System.Diagnostics.FileVersionInfo.GetVersionInfo(Application.ExecutablePath);
+   Assert(version.FileVersion==Program.BuildVersion && version.ProductVersion==Program.LauncherVersion,"launcher version metadata");
+   Assert(LauncherIcon!=null,"application icon");
    Assert(Current=="en"&&Packs.Count==14&&!Packs.ContainsKey("broken"),"language discovery");
    Current="sv";Assert(T("start")=="Starta"&&T("stop")=="Save and stop","fallback");
    Current="en";
@@ -135,7 +139,10 @@ sealed partial class Launcher {
      Assert(ui.settingsReadable && ui.language.Items.Count==14,"settings "+ui.optionStatus.Text);
      var tabs=ui.Controls.OfType<TabControl>().Single();
      for(int i=0;i<3;i++){tabs.SelectedIndex=i;ui.advanced.Checked=true;Render(ui,c+i);}
-     using(var dialog=ui.BuildManager(folder,w,local)) Render(dialog,c+"-manager");
+     using(var dialog=ui.BuildManager(folder,w,local)){
+      Assert(ui.Icon==LauncherIcon && dialog.Icon==LauncherIcon,"window icons "+c);
+      Render(dialog,c+"-manager");
+     }
      if(c=="en"){
       using(LockFolder(folder))ui.ImportCopy(folder,backup,orig);
       Assert(ui.worldChoice.Items.Count==2&&Digest(ui.ManagedWorld(folder,ui.SelectedRelative()))==orig,"fork");

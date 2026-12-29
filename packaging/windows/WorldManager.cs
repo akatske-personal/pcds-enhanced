@@ -96,7 +96,7 @@ sealed partial class Launcher {
  Form BuildManager(string folder,string world,string local){
   bool exists=File.Exists(world);
   string baseline=exists?Digest(world):null;
-  var dialog=new Form{Text=T("manage"),Font=Font,Size=new Size(895,795),MinimumSize=new Size(655,500),
+  var dialog=new Form{Text=T("manage"),Icon=LauncherIcon,Font=Font,Size=new Size(895,795),MinimumSize=new Size(655,500),
    StartPosition=FormStartPosition.CenterParent,BackColor=Color.White};
   var panel=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(16),ColumnCount=1,AutoScroll=true};
   panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));dialog.Controls.Add(panel);

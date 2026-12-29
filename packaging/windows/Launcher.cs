@@ -13,7 +13,16 @@ using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
 
+[assembly: System.Reflection.AssemblyTitle("PCDS Enhanced Launcher")]
+[assembly: System.Reflection.AssemblyProduct("PCDS Enhanced Launcher")]
+[assembly: System.Reflection.AssemblyVersion(Program.BuildVersion)]
+[assembly: System.Reflection.AssemblyFileVersion(Program.BuildVersion)]
+[assembly: System.Reflection.AssemblyInformationalVersion(Program.LauncherVersion)]
+
 static class Program {
+ const string Release = "0.9.2", Beta = "2";
+ internal const string BuildVersion = Release + "." + Beta;
+ internal const string LauncherVersion = Release + " Beta " + Beta;
  [STAThread] static int Main(string[] args) {
   Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
   try {
@@ -26,6 +35,7 @@ static class Program {
  }
 }
 sealed partial class Launcher : Form {
+ static readonly Icon LauncherIcon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  const string Fingerprint = "4ebc5a11f68e91db";
  const string TablesFormat = "8";
  const string SteamApiSha = "eb17909a76668cf9ae0b92a618a34a50f6c73d3a6787cb4dd8ce36a8b10bfb75";
@@ -57,7 +67,9 @@ sealed partial class Launcher : Form {
   Bind(pause,"pause");
   Bind(advanced,"advanced");
   Bind(manager,()=>T("manage")+"…");
-  Bind(this,"title"); StartPosition=FormStartPosition.CenterScreen;
+  Icon=LauncherIcon;
+  Bind(this,()=>T("title")+" · Launcher "+Program.LauncherVersion+" · The Planet Crafter 2.210");
+  StartPosition=FormStartPosition.CenterScreen;
   Font=new Font("Segoe UI",10); Size=new Size(950,705); MinimumSize=new Size(660,500);
   BackColor=Color.White; AutoScaleMode=AutoScaleMode.Font;
   game.Text=initialGame??FindGame(); state.Text=initialFolder??(File.Exists(Path.Combine(package,"portable.flag"))

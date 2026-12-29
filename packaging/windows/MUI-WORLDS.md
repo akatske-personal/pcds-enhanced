@@ -1,4 +1,4 @@
-# PCDS Enhanced · Windows launcher · Local development build
+# PCDS Enhanced · Windows launcher 0.9.2 Beta 2 · Local development build
 
 The server executable is the unmodified Preview 8 / Beta 1 runtime for Steam build 27444506 (2.210). This launcher has not been released. Keep an independent backup of any world you value. Test with disposable copies before using the transfer tools. In a local test with two saved players, the game reset the host ID to zero. The server then reassigned the host role. Use disposable copies for round trips. Steam Cloud and live co-op remain unverified.
 
