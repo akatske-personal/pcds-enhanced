@@ -127,6 +127,13 @@ fn hit_down(origin: [f32; 3], (center, half, rotation): &([f32; 3], [f32; 3], [f
     Some(near)
 }
 
+/// Magnetic deposits are sphere colliders exported as world bounds.
+/// Return center distance for deterministic nearest-first selection.
+fn plasma_hit(center: [f32; 3], radius: f32, deposit: [f32; 3], extent: f32) -> Option<f32> {
+    let squared = sub(center, deposit).into_iter().map(|x| x*x).sum::<f32>();
+    (radius > 0.0 && extent > 0.0 && squared <= (radius + extent).powi(2)).then_some(squared)
+}
+
 /// SetMiningRayGeneration's ray from 25 m above the machine, into the current planet's veins
 /// (TryToCastRay casts only active machines): the linked groups become each vein's groups
 /// (miningRays times each), and a vein with content becomes the linked world object. Without
@@ -142,8 +149,31 @@ pub fn cast(game: &mut Game, wo: i32, f: &Doc) {
     let Some(veins) = game.ext.machines.veins.as_ref().and_then(|s| s.veins.clone()) else { return };
     let Some(p) = game.wos.get(&wo).map(|w| w.position) else { return };
     let origin = [p[0], p[1] + 25.0, p[2]];
+    let sphere = if f["useOverlapSphereForMining"].as_bool() == Some(true) {
+        let machine = &game.wos[&wo];
+        let prefab = &game.data.group_prefabs[&game.data.groups[machine.group].id];
+        let offset = prefab["components"].as_array().into_iter().flatten()
+            .find(|c| c["type"] == "MachineGenerator" && c["path"] == "")
+            .map(|c| v3(&c["poses"]["overlapCenter"]["position"])).unwrap_or_default();
+        let delta = rotate(machine.rotation, offset);
+        Some(([0,1,2].map(|i| p[i] + delta[i]), f["overlapRadius"].as_f64().unwrap_or_default() as f32))
+    } else { None };
     let allowed = f["oreAllowedToMine"].as_array().unwrap_or_default();
-    let mut hits: Vec<(f32, &Vein)> = veins.iter().filter(|v| allowed.contains(&v.identifier) && v.active(game)).filter_map(|v| v.boxes.iter().filter_map(|b| hit_down(origin, b)).reduce(f32::min).map(|d| (d, v))).collect();
+    // All three Magnetaris resources share magnetic1. Only plasma is
+    // spherical. A water collector must not mine a plasma or lightning vein.
+    let machine_group = game.wos[&wo].group;
+    let resource = if allowed.iter().any(|id| id == "magnetic1") {
+        super::root(game, machine_group, "ActionOpenable")
+            .and_then(|c| game.data.group_of_ref(c["groupLoading"].as_str()?))
+            .map(|g| crate::planets::randomized_group(game, g).unwrap_or(g))
+    } else { None };
+    let mut hits: Vec<(f32, &Vein)> = veins.iter()
+        .filter(|v| allowed.contains(&v.identifier) && v.active(game))
+        .filter(|v| resource.is_none_or(|g| v.groups.contains(&g)))
+        .filter_map(|v| v.boxes.iter().filter_map(|b| match sphere {
+        Some((center, radius)) => plasma_hit(center, radius, b.0, b.1[0]),
+        None => hit_down(origin, b),
+    }).reduce(f32::min).map(|d| (d, v))).collect();
     hits.sort_by(|a, b| a.0.total_cmp(&b.0));
     if f["onlyUseFirstVeinDetected"].as_bool() == Some(true) {
         hits.truncate(1);
@@ -165,7 +195,9 @@ pub fn cast(game: &mut Game, wo: i32, f: &Doc) {
     if f["setGroupsDataViaLinkedGroup"].as_bool() != Some(true) {
         w.linked_groups = Some(linked);
     }
-    if let Some(id) = linked_wo {
+    if sphere.is_some() || resource.is_some() {
+        w.linked_wo = linked_wo.unwrap_or_default();
+    } else if let Some(id) = linked_wo {
         w.linked_wo = id;
     }
 }
@@ -179,6 +211,16 @@ pub fn without_veins(game: &mut Game) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn plasma_uses_the_volume_even_beside_or_above_the_collector() {
+        let source = [727.5, 368.98, 331.0];
+        let tube = [722.0, 369.068, 329.5];
+        assert!(plasma_hit(tube, 50.0, source, 3.717).is_some());
+        assert!(plasma_hit([0.0; 3], 50.0, [0.0, 53.0, 0.0], 3.0).is_some());
+        assert!(plasma_hit([0.0; 3], 50.0, [0.0, 53.1, 0.0], 3.0).is_none());
+        assert!(plasma_hit([0.0; 3], 50.0, [39.0, 39.0, 0.0], 3.0).is_none());
+    }
 
     #[test]
     fn the_ray_hits_a_box_below_from_above_only() {
