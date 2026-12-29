@@ -3,6 +3,7 @@ against this server's code, its unit tests, the parity sweep and a late-game sav
 
     python3 map.py gen DATA_DIR [--cs CS_DIR] [--census census.json]    write MATRIX.csv, RPCS.csv,
                                                                         COMPONENTS.csv, MATRIX.md
+    python3 map.py gen-rpcs DATA_DIR                                   refresh only RPCS.csv
     python3 map.py check                                               no game data: the files agree
                                                                         with each other and with the
                                                                         code (CI)
@@ -44,7 +45,7 @@ def split_tests(path):
     a tests.rs / play_tests.rs / testkit.rs / tests/x.rs)."""
     text = open(path, encoding='utf-8').read()
     base = os.path.basename(path)
-    if base in ('tests.rs', 'play_tests.rs', 'testkit.rs') or path.startswith(f'{SERVER}/tests/'):
+    if base in ('tests.rs', 'play_tests.rs', 'testkit.rs') or os.path.relpath(path, SERVER).split(os.sep)[0] == 'tests':
         return '', text
     at = text.find('#[cfg(test)]')
     return (text, '') if at < 0 else (text[:at], text[at:])
@@ -53,7 +54,7 @@ def split_tests(path):
 def read_code():
     code, tests, where = {}, {}, {}
     for f in rust_files():
-        rel = os.path.relpath(f, SERVER)
+        rel = os.path.relpath(f, SERVER).replace(os.sep, '/')
         c, t = split_tests(f)
         code[rel], tests[rel] = c, t
     return code, tests
@@ -206,7 +207,7 @@ def gen(data_dir, cs_dir, census_path):
     code, tests = read_code()
     all_code = '\n'.join(code.values())
     all_tests = '\n'.join(tests.values())
-    cov_rpc, cov_unhandled, cov_module = coverage_map()
+    _, _, cov_module = coverage_map()
     sweep = sweep_matrix()
     census = json.load(open(census_path))['groups'] if census_path and os.path.exists(census_path) else {}
 
@@ -261,7 +262,13 @@ def gen(data_dir, cs_dir, census_path):
             'sweep_classes': classes_of(s['result']) if s else '', 'sweep_result': (s['result'] if s else 'not in the sweep')[:160], 'status': status,
         })
 
-    # RPCs
+    rpc_rows, have_sweep = gen_rpcs(data_dir, rp, code)
+    return rows, rpc_rows, comp_rows, have_sweep, host_classes(cs_dir, code)
+
+
+def gen_rpcs(data_dir, rp, code):
+    """Refresh the protocol inventory independently of the historical world sweep."""
+    cov_rpc, cov_unhandled, _ = coverage_map()
     probe = probe_rpcs()
     swp, have_sweep = sweep_rpcs(data_dir)
     rpc_rows = []
@@ -282,7 +289,7 @@ def gen(data_dir, cs_dir, census_path):
             files = [module_of(f) for f, c in code.items() if f.startswith('src/') and (f'"{name}"' in c)]
             rpc_rows.append({'rpc': name, 'class': name.split('.')[0], 'direction': 'client', 'handled': 'sent' if files else 'not sent by name', 'handler': ' '.join(sorted(set(files))[:3]),
                              'unit_tests': '', 'parity_probe_sends': '', 'sweep_sends': '', 'note': ''})
-    return rows, rpc_rows, comp_rows, have_sweep, host_classes(cs_dir, code)
+    return rpc_rows, have_sweep
 
 
 def write_csv(path, fields, rows):
@@ -439,6 +446,11 @@ def main():
         return 2
     if args[0] == 'check':
         return check()
+    if args[0] == 'gen-rpcs':
+        with open(os.path.join(args[1], 'rpcs.json'), encoding='utf-8') as f:
+            rpc_rows, _ = gen_rpcs(args[1], json.load(f), read_code()[0])
+        write_csv(f'{HERE}/RPCS.csv', RPC_FIELDS, rpc_rows)
+        return 0
     if args[0] == 'numbers':
         for k, v in summary(read_csv(f'{HERE}/MATRIX.csv'), read_csv(f'{HERE}/RPCS.csv')).items():
             print(f'- {k}: {v}')

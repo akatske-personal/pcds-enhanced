@@ -53,6 +53,13 @@ for a late-game world.** In ten lines:
 These are produced by `server/tests/parity/completeness/map.py` and checked in CI by
 `map.py check`.
 
+The group and component figures and the narrative above describe the historical sweep.
+The RPC counts below use the 2.210 protocol and the current test inventory. Refresh them
+with `python3 server/tests/parity/completeness/map.py gen-rpcs DATA_DIR` and `map.py numbers`.
+The RPC parity counts describe calls in the probe scripts, including player readiness.
+An empty sweep column records the absence of a new sweep. No new comparison with a running
+game client is implied.
+
 <!-- numbers:begin -->
 - groups: 732
 - groups_without_prefab: 5
@@ -69,16 +76,16 @@ These are produced by `server/tests/parity/completeness/map.py` and checked in C
 - constructibles_family_unit_tested: 266
 - constructibles_parity_checked: 272
 - constructibles_parity_with_a_bug_class: 0
-- server_rpcs: 124
-- server_rpcs_handled: 123
-- server_rpcs_unit_tested: 123
-- server_rpcs_parity_checked: 116
-- rpc_families: 45
-- rpc_families_fully_handled: 44
-- rpc_families_fully_unit_tested: 45
-- rpc_families_fully_parity_checked: 43
-- client_rpcs: 84
-- client_rpcs_sent_by_name: 70
+- server_rpcs: 131
+- server_rpcs_handled: 130
+- server_rpcs_unit_tested: 130
+- server_rpcs_parity_checked: 99
+- rpc_families: 46
+- rpc_families_fully_handled: 45
+- rpc_families_fully_unit_tested: 46
+- rpc_families_fully_parity_checked: 34
+- client_rpcs: 88
+- client_rpcs_sent_by_name: 64
 <!-- numbers:end -->
 
 In words:
