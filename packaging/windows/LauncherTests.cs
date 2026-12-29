@@ -26,7 +26,7 @@ sealed partial class Launcher {
   try{
    ui.RefreshLanguages();
    var commit=typeof(ComboBox).GetMethod("OnSelectionChangeCommitted",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
-   foreach(string lang in new[]{"de","fr","ru","es","pt-BR","pl","nl","en"}){
+   foreach(string lang in new[]{"de","fr","ru","es","pt-BR","pl","it","tr","zh-CN","zh-TW","ja","ko","nl","en"}){
     ui.language.SelectedIndex=Array.IndexOf(ui.codes,lang);
     commit.Invoke(ui.language,new object[]{EventArgs.Empty});
     Application.DoEvents();
@@ -92,8 +92,8 @@ sealed partial class Launcher {
  [STAThread] static int Main(string[] samples){
   try{
    Application.EnableVisualStyles();
-   Assert(Current=="en"&&Packs.Count==8&&!Packs.ContainsKey("broken"),"language discovery");
-   Current="it";Assert(T("start")=="Avvia"&&T("stop")=="Save and stop","fallback");
+   Assert(Current=="en"&&Packs.Count==14&&!Packs.ContainsKey("broken"),"language discovery");
+   Current="sv";Assert(T("start")=="Starta"&&T("stop")=="Save and stop","fallback");
    Current="en";
    string folder=Path.Combine(Root,"server"),local=Path.Combine(Root,"client");
    Directory.CreateDirectory(folder);Directory.CreateDirectory(local);
@@ -128,11 +128,11 @@ sealed partial class Launcher {
    string snap=w+".snapshot"; File.WriteAllText(snap,"sample");
    try{Digest(w);throw new Exception("snapshot");}catch(InvalidOperationException){}File.Delete(snap);
    File.WriteAllText(l,data);
-   foreach(var c in Packs.Keys.Where(k=>k!="it")){
+   foreach(var c in Packs.Keys.Where(k=>k!="sv")){
     Current=c;
     Assert(Packs["en"].Keys.All(k=>Packs[c].ContainsKey(k)&&!String.IsNullOrWhiteSpace(Packs[c][k])),"missing keys "+c);
     using(var ui=new Launcher(Path.Combine(Root,"game"),folder)){
-     Assert(ui.settingsReadable && ui.language.Items.Count==8,"settings "+ui.optionStatus.Text);
+     Assert(ui.settingsReadable && ui.language.Items.Count==14,"settings "+ui.optionStatus.Text);
      var tabs=ui.Controls.OfType<TabControl>().Single();
      for(int i=0;i<3;i++){tabs.SelectedIndex=i;ui.advanced.Checked=true;Render(ui,c+i);}
      using(var dialog=ui.BuildManager(folder,w,local)) Render(dialog,c+"-manager");

@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $root=Join-Path $Work ("qa-"+[Guid]::NewGuid().ToString('N'))
 $dir=Join-Path $root 'Languages'
 [void][IO.Directory]::CreateDirectory($dir)
-'{"name":"Italiano","start":"Avvia"}' | Set-Content "$dir/it.json" -Encoding UTF8
+'{"name":"Svenska","start":"Starta"}' | Set-Content "$dir/sv.json" -Encoding UTF8
 '{' | Set-Content "$dir/broken.json" -Encoding UTF8
 $resources=Get-ChildItem "$PSScriptRoot/Languages/*.json" | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" }
 $sources='Launcher.cs','Languages.cs','WorldFiles.cs','WorldManager.cs','LauncherTests.cs' | ForEach-Object {Join-Path $PSScriptRoot $_}

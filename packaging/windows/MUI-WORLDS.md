@@ -1,6 +1,6 @@
 # PCDS Enhanced · Windows launcher · Local development build
 
-The server executable is the unmodified Preview 8 / Beta 1 runtime for Steam build 27444506 (2.210). This launcher has not been released. Keep an independent backup of any world you value. Test with disposable copies before using the transfer tools. The game, Steam Cloud and live co-op have not been tested with these new tools.
+The server executable is the unmodified Preview 8 / Beta 1 runtime for Steam build 27444506 (2.210). This launcher has not been released. Keep an independent backup of any world you value. Test with disposable copies before using the transfer tools. In a local test with two saved players, the game reset the host ID to zero. The server then reassigned the host role. Use disposable copies for round trips. Steam Cloud and live co-op remain unverified.
 
 ## First start
 
@@ -10,10 +10,10 @@ Open PCDS-Launcher.exe in a writable directory. With portable.flag present the i
 
 English is the default. Changing the language updates the open window immediately, even while the server is running. The selected tab, world and unapplied edits stay in place. The choice is stored in language.txt next to the executable. Server output, native dialogs, OS exceptions, proper names and game data keep their original language.
 
-The executable contains en, de, fr, ru, es, pt-BR and pl. On startup it also reads UTF-8 JSON files from Languages beside the executable. Use a short language tag as filename. Copy Languages/en.json to Languages/it.json, set name to Italiano, translate values and keep keys intact. Partial packs are supported.
+The executable contains the 13 interface languages in the installed game version 2.210 (en, de, fr, ru, es, pt-BR, pl, it, tr, zh-CN, zh-TW, ja and ko). On startup it also reads UTF-8 JSON files from Languages beside the executable. Use a short language tag as filename. Copy Languages/en.json to Languages/sv.json, set name to Svenska, translate values and keep keys intact. Partial packs are supported.
 
 ~~~json
-{"name":"Italiano","start":"Avvia","stop":"Salva e arresta"}
+{"name":"Svenska","start":"Starta","stop":"Spara och stoppa"}
 ~~~
 
 Open the language list to rescan files and refresh translations. Missing or blank keys fall back to English for a new language. A pack matching a built-in language overrides its supplied strings. Malformed files are skipped. Maximum file size is 512 KiB. Only use trusted translations since they include confirmation dialogs. To reset, remove language.txt while the launcher is closed.

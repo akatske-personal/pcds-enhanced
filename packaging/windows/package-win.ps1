@@ -56,7 +56,7 @@ try {
   if(!$entry){throw "Missing source member $member"}
   [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,"$stage\$name")
  }
- foreach($name in 'Launcher.cs','Languages.cs','WorldFiles.cs','WorldManager.cs','Languages/en.json','Languages/de.json','Languages/fr.json','Languages/ru.json','Languages/es.json','Languages/pt-BR.json','Languages/pl.json','build-launcher.ps1','README.md','package-win.ps1','..\..\server\Cargo.lock') {
+ foreach($name in 'Launcher.cs','Languages.cs','WorldFiles.cs','WorldManager.cs','Languages/en.json','Languages/de.json','Languages/fr.json','Languages/ru.json','Languages/es.json','Languages/pt-BR.json','Languages/pl.json','Languages/it.json','Languages/tr.json','Languages/zh-CN.json','Languages/zh-TW.json','Languages/ja.json','Languages/ko.json','build-launcher.ps1','README.md','package-win.ps1','..\..\server\Cargo.lock') {
   $member=if($name -like '*Cargo.lock'){'server/Cargo.lock'}else{"packaging/windows/$name"}
   if(!$src.GetEntry("$base-source/$member")){throw "Missing corresponding source: $member"}
  }
