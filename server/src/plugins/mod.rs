@@ -1309,7 +1309,8 @@ impl Host {
     pub fn checkpoint(&mut self, saved: &mut state::Saved, budget: Option<Duration>) {
         let t = Instant::now();
         for p in self.plugins.iter_mut().filter(|p| p.running()) {
-            if budget.is_some_and(|b| t.elapsed() > b) {
+            // A zero budget is already exhausted, even before the clock advances.
+            if budget.is_some_and(|b| t.elapsed() >= b) {
                 warn!("plugin {}: no time to save its state for the hand-over; the state of its last save goes on", p.id);
                 p.stats.shed += 1;
                 continue;
