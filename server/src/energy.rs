@@ -48,6 +48,10 @@ pub struct Underwater {
 /// the water boxes across the machines of one update.
 pub fn check_energy_status(game: &mut Game, wo: i32, enough: bool, water: &mut Underwater) -> bool {
     let Some((planet, position, group)) = game.wos.get(&wo).map(|w| (w.planet_hash(), w.position, w.group)) else { return enough };
+    // RequireNoEnergy.CheckEnergyStatusImplementation always succeeds, even on a grid recheck.
+    if !game.data.prefab_components(&game.data.groups[group].id, "RequireNoEnergy").is_empty() {
+        return true;
+    }
     let current = game.planet_hash();
     let mut underwater = false;
     if planet == current {

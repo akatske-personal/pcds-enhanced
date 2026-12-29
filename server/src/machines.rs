@@ -607,7 +607,10 @@ pub fn on_instantiated(game: &mut Game, wo: i32) {
     let harvestable = root(game, group, "MachineGrowerVegetationHarvestable");
     // RequireEnergy (WorldObjectAssociated.SetWorldObject -> AddToRequester, which checks the
     // machine's energy status at once: underwater it gets none).
-    if root(game, group, "RequireEnergy").is_some() || root(game, group, "RequireLightningArea").is_some() {
+    if root(game, group, "RequireEnergy").is_some()
+        || root(game, group, "RequireNoEnergy").is_some()
+        || root(game, group, "RequireLightningArea").is_some()
+    {
         let planet = game.wos[&wo].planet_hash();
         let enough = crate::energy::has_enough(game, planet);
         // Loading: one set of water boxes for every machine (see Game::load_water).

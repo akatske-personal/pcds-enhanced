@@ -35,12 +35,28 @@ fn group_items(game: &Game, inventory: i32, group: &str) -> usize {
 }
 
 fn drone_control_loaded() -> Option<(Game, i32, i32, i32, i32, u64)> {
+    loaded_from("DroneStation1")
+}
+
+#[test]
+fn restored_station_delivers_on_a_powered_planet() {
+    let Some((mut g, _, _, _, demand, tick)) = loaded_from("ReactivableDroneStation") else { return };
+    for t in tick + 1..=tick + 1200 {
+        frame(&mut g, t);
+        if !items(&g, demand).is_empty() { return; }
+    }
+    panic!("restored station did not deliver");
+}
+
+fn loaded_from(name: &str) -> Option<(Game, i32, i32, i32, i32, u64)> {
     let mut g = crate::game::test_game(crate::game::tests::save())?;
     crate::game::tests::join(&mut g, 1, "Operator");
     g.clients.get_mut(&1).unwrap().verified_steam_id = Some(76561198000000001);
     g.access.lists.operators.push("76561198000000001".into());
+    if name != "DroneStation1" && g.net_data.game_version != "2.210" { return None; }
+    // Drone flight uses the planet's power balance independently of the station.
     build(&mut g, "EnergyGenerator6", [40.0, 2.0, 0.0]);
-    let station = build(&mut g, "DroneStation1", [10.0, 2.0, 10.0]);
+    let station = build(&mut g, name, [10.0, 2.0, 10.0]);
     let supply = build(&mut g, "Container1", [25.0, 2.0, 10.0]);
     let demand = build(&mut g, "Container1", [25.0, 2.0, 30.0]);
     let (station, supply, demand) = (g.wos[&station].linked_inventory, g.wos[&supply].linked_inventory, g.wos[&demand].linked_inventory);

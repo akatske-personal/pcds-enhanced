@@ -303,7 +303,7 @@ fn try_to_craft(game: &mut Game, wo: i32) {
         return;
     }
     let range = game.ext.machines.list[&wo].autocrafter.as_ref().unwrap().range;
-    if game.data.groups[game.wos[&wo].group].id == "LaunchPlatform2" {
+    if matches!(game.data.groups[game.wos[&wo].group].id.as_str(), "LaunchPlatform2" | "ReactivableLaunchPlatform2") {
         try_to_craft_launch_rocket(game, wo, range);
         return;
     }
@@ -334,7 +334,7 @@ fn try_to_craft_launch_rocket(game: &mut Game, wo: i32, range: f32) {
     {
         return;
     }
-    let prefab = &game.data.group_prefabs["LaunchPlatform2"];
+    let prefab = &game.data.group_prefabs[&game.data.groups[pad.group].id];
     let Some(crafter) = prefab["components"].as_array().into_iter().flatten()
         .find(|c| c["type"] == "MachineAutoCrafter" && c["path"] == "") else { return };
     let poses = &crafter["poses"];
@@ -882,12 +882,45 @@ mod tests {
 
     #[test]
     fn t2_launch_platform_crafts_from_screen_to_pad_without_inventory() {
+        check_t2("LaunchPlatform2");
+    }
+
+    #[test]
+    fn restored_pad_crafts_and_launches_without_a_button() {
+        check_t2("ReactivableLaunchPlatform2");
+    }
+
+    #[test]
+    fn restored_machines_run_without_grid_power() {
+        let Some(mut g) = game() else { return };
+        if g.net_data.game_version != "2.210" { return; }
+        let mut water = Default::default();
+        for (i, name) in ["ReactivableOreExtractor2Aluminium", "ReactivableOreExtractor2Ice",
+            "ReactivableOreExtractor2RocketReactor", "ReactivableFoodGenerator",
+            "ReactivableDroneStation", "ReactivableLaunchPlatform2", "ReactivableMagnetismStabilizer1",
+            "DroneStation1"].into_iter().enumerate() {
+            let id = build(&mut g, name, [400.0 + i as f32 * 40.0, 112.0, 570.0]);
+            let expected = name != "DroneStation1";
+            assert_eq!(crate::energy::check_energy_status(&mut g, id, false, &mut water), expected, "{name}");
+            if expected { assert!(has_energy(&g, id), "{name}"); }
+        }
+        for _ in 0..90 {
+            g.time += 1.0;
+            crate::machines::tick(&mut g);
+        }
+        for name in ["astrofood", "RocketReactor"] {
+            assert!(g.wos.values().any(|w| g.data.groups[w.group].id == name), "{name}");
+        }
+    }
+
+    fn check_t2(name: &str) {
         let Some(mut game) = game() else { return };
         let expects_rocket_id = game.net_data.game_version == "2.210";
         if !matches!(game.net_data.game_version.as_str(), "2.208" | "2.210") {
             return;
         }
-        let pad = build(&mut game, "LaunchPlatform2", [400.0, 112.0, 570.0]);
+        if !expects_rocket_id && name == "ReactivableLaunchPlatform2" { return; }
+        let pad = build(&mut game, name, [400.0, 112.0, 570.0]);
         let target = game.data.group("RocketOxygen1").unwrap();
         let delta = crate::geometry::from_euler_y(90.0);
         game.wos.get_mut(&pad).unwrap().rotation = delta;

@@ -259,7 +259,15 @@ fn send_in_space_using(game: &mut Game, client: u64, object: u64, server_flight:
         return;
     }
     // ActionSendInSpace.locationGameObject (the craft spawn) and the button itself.
-    let (spot, platform_position) = match (send_pose(game, platform, Some("locationGameObject")), send_pose(game, platform, None)) {
+    let group_id = game.data.groups[game.wos[&platform].group].id.as_str();
+    // The restored pad has only a root automatic action, with no manual button transform.
+    let origin = if group_id == "ReactivableLaunchPlatform2" {
+        if client != 0 { return; }
+        Ok(game.wos[&platform].position)
+    } else {
+        send_pose(game, platform, None)
+    };
+    let (spot, platform_position) = match (send_pose(game, platform, Some("locationGameObject")), origin) {
         (Ok(s), Ok(b)) => (s, b),
         (Err(e), _) | (_, Err(e)) => {
             warn!("rocket launch refused: {e}");
@@ -267,7 +275,7 @@ fn send_in_space_using(game: &mut Game, client: u64, object: u64, server_flight:
             return;
         }
     };
-    let rocket = if game.data.groups[game.wos[&platform].group].id == "LaunchPlatform2" {
+    let rocket = if matches!(group_id, "LaunchPlatform2" | "ReactivableLaunchPlatform2") {
         t2_rocket_at(game, platform, spot)
     } else {
         object_at(game, spot)
