@@ -185,7 +185,21 @@ pub fn tick(game: &mut Game) {
             add(game, object, "_thirstValue", "_thirstMaxValue", -0.13 * drain(game) * game.rules.gauges.thirst_drain * TICK);
             add_health(game, object, -0.06 * drain(game) * game.rules.gauges.food_drain * TICK);
             let toxic_rate = -drain(game);
-            if toxic_rate.abs() > 0.0 && get_f(game, object, "_healthValue") > 0.0 {
+            let consuming = toxic_rate.abs() > 0.0 && get_f(game, object, "_healthValue") > 0.0;
+            if consuming && game.planet_id() == "Magnetaris" && game.net.spec.hash(REMOVE_DAMAGE).is_some() {
+                // PlayerDamageLightningArea sends already reduced hits via
+                // RemoveDamages. Exit and protection clear only the rate.
+                let amount = get_f(game, object, "_damagesValue");
+                let rate = get_f(game, object, "_damagesDecreaseValue");
+                let next = if rate < 0.0 {
+                    // The owner may deliver the maximum one delta later.
+                    (amount - TICK * rate).min(10.0)
+                } else {
+                    let factor = get_f(game, object, "_damagesRemoveRateFactor").max(1.0);
+                    (amount - 10.0 * drain(game) * TICK * factor).max(0.0)
+                };
+                set_f(game, object, "_damagesValue", next);
+            } else if consuming {
                 let filter = 1.0 - crate::equipment::equipment_value(game, s.client, "ToxinsFilter") as f32 / 100.0;
                 match crate::toxic::tracked_area_progress(game, s.client) {
                     Some((progress, toxic_time)) if progress < 1.0 => {
@@ -399,6 +413,85 @@ mod tests {
             }
             let drained = 100.0 - values(&g, ann)[0];
             assert!((drained - 19.0).abs() <= 1.9 * TICK + 1e-3, "{days} days: {drained} oxygen gone in 10 s, 19 expected");
+        }
+    }
+}
+
+#[cfg(test)]
+mod lightning_tests {
+    use super::*;
+    use crate::testkit::*;
+    use serde_json::json;
+
+    fn update(g: &mut Game, sender: u64, player: u64, name: &str, bytes: [u8; 4]) {
+        let d = crate::game::tests::delta(g, player, CLASS, name, &bytes);
+        g.receive(sender, &crate::wire::batch(&[(crate::protocol::NETWORK_VARIABLE_DELTA, d)]));
+    }
+
+    fn setting(g: &mut Game, player: u64, name: &str, value: f32) {
+        update(g, 1, player, name, value.to_le_bytes());
+        assert_eq!(get_f(g, player, name), value);
+    }
+
+    #[test]
+    fn lightning_charge_holds_caps_and_clears_on_shelter() {
+        let Some((mut g, _)) = world() else { return };
+        if g.net.spec.hash(REMOVE_DAMAGE).is_none() { return; }
+        g.rules.world.dlc_planets = vec!["Magnetaris".into()];
+        crate::planets::switch_to_planet(&mut g, crate::data::stable_hash("Magnetaris"), 0, 0);
+        assert_eq!(g.planet_id(), "Magnetaris");
+        let ann = g.player_object(1).unwrap();
+        let bob = join(&mut g, 2, "Bob");
+        let (_, equipment) = backpack(&g, 1);
+        update(&mut g, 1, ann, "_damagesType", 2i32.to_le_bytes());
+        assert_eq!(get_f(&g, ann, "_damagesType").to_bits(), 2);
+        setting(&mut g, ann, "_damagesMaxValue", 10.0);
+        setting(&mut g, ann, "_damagesRemoveRateFactor", 1.0);
+        let advance = |g: &mut Game| { g.time += 0.201; tick(g); };
+        for tier in 0..=3 {
+            let item = (tier > 0).then(|| give(&mut g, &format!("LightningProtection{tier}"), equipment));
+            let reduction = crate::equipment::equipment_value(&g, 1, "LightningProtection");
+            assert_eq!(reduction, [0,30,50,75][tier]);
+            let hit = 2.5 * (1.0 - reduction as f32 / 100.0);
+            setting(&mut g, ann, "_damagesDecreaseValue", -0.0001);
+            for count in 1..=16 {
+                send_on(&mut g, 1, ann, REMOVE_DAMAGE, &[json!(-hit)]);
+                for _ in 0..5 { advance(&mut g); }
+                let actual = values(&g, ann)[3];
+                let expected = (hit * count as f32).min(10.0);
+                assert!((actual - expected).abs() < 0.003, "{tier} {count} {actual} {expected}");
+                assert_eq!(values(&g, bob)[3], 0.0);
+                if count <= 2 || count == 16 { println!("T{tier} hits={count} charge={actual}"); }
+            }
+            setting(&mut g, ann, "_damagesDecreaseValue", 0.0);
+            for expected in [8., 6., 4., 2., 0., 0.] {
+                advance(&mut g);
+                assert_eq!(values(&g, ann)[3], expected);
+            }
+            if let Some(id) = item { g.inventory_remove(equipment, id); }
+        }
+    }
+
+    #[test]
+    fn lightning_settings_reject_foreign_invalid_and_direct_charge_writes() {
+        let Some((mut g, ann)) = world() else { return };
+        if g.net.spec.hash(REMOVE_DAMAGE).is_none() { return; }
+        update(&mut g, 1, ann, "_damagesType", 2i32.to_le_bytes());
+        assert_eq!(get_f(&g, ann, "_damagesType").to_bits(), 0);
+        g.rules.world.dlc_planets = vec!["Magnetaris".into()];
+        crate::planets::switch_to_planet(&mut g, crate::data::stable_hash("Magnetaris"), 0, 0);
+        let ann = g.player_object(1).unwrap();
+        join(&mut g, 2, "Bob");
+        setting(&mut g, ann, "_damagesDecreaseValue", -0.0001);
+        update(&mut g, 2, ann, "_damagesDecreaseValue", 0f32.to_le_bytes());
+        for v in [f32::NAN, f32::INFINITY, -20.0, 1.0] {
+            update(&mut g, 1, ann, "_damagesDecreaseValue", v.to_le_bytes());
+        }
+        assert_eq!(get_f(&g, ann, "_damagesDecreaseValue"), -0.0001);
+        for (n,v) in [("_damagesValue", 10f32), ("_damagesMaxValue", 999.), ("_damagesRemoveRateFactor", -1.), ("_damagesType", f32::from_bits(3))] {
+            let before = get_f(&g, ann, n);
+            update(&mut g, 1, ann, n, v.to_le_bytes());
+            assert_eq!(get_f(&g, ann, n), before);
         }
     }
 }

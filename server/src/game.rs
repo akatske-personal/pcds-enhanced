@@ -724,7 +724,8 @@ impl Game {
 
     /// Variables the owning client writes (drop physics state, emotes): apply and pass on.
     fn owner_variables(&mut self, client: u64, body: &[u8]) {
-        if net::apply_delta(&mut self.net, client, body) {
+        let lightning_player = if self.planet_id() == "Magnetaris" { self.player_object(client) } else { None };
+        if net::apply_delta(&mut self.net, client, body, lightning_player) {
             self.out_to(Target::Except(client), (NETWORK_VARIABLE_DELTA, body.to_vec()));
         }
     }

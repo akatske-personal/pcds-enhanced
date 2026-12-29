@@ -256,7 +256,7 @@ const OWNER_WRITES: &[(&str, &str)] = &[
 /// pass on) when the sender does not own the object, or the delta writes a variable the game
 /// does not let the owner write (as Netcode's server: it reads no further), one it cannot
 /// read, or a value that is not a number.
-pub fn apply_delta(net: &mut Net, client: u64, body: &[u8]) -> bool {
+pub fn apply_delta(net: &mut Net, client: u64, body: &[u8], lightning_player: Option<u64>) -> bool {
     let mut r = crate::wire::Reader::new(body);
     let (Some(object), Some(behaviour)) = (r.packed_u64(), r.packed_u16()) else { return false };
     if r.i32().is_none() {
@@ -278,10 +278,25 @@ pub fn apply_delta(net: &mut Net, client: u64, body: &[u8]) -> bool {
         if !dirty {
             continue;
         }
-        if !OWNER_WRITES.contains(&(b.class.as_str(), v.name.as_str())) {
+        let lightning = Some(object) == lightning_player && b.class == "PlayerGaugesHandler" && v.name.starts_with("_damages");
+        if !lightning && !OWNER_WRITES.contains(&(b.class.as_str(), v.name.as_str())) {
             return false;
         }
         let Some(bytes) = read_value(&v.ty, &mut r).filter(|bytes| finite(&v.ty, bytes)) else { return false };
+        // 2.210 sends zone settings from the owner. Never accept the gauge
+        // itself, an arbitrary rate or writes for another player.
+        if lightning {
+            let Ok(raw) = <[u8; 4]>::try_from(bytes.as_slice()) else { return false };
+            let value = f32::from_le_bytes(raw);
+            let valid = match v.name.as_str() {
+                "_damagesType" => matches!(i32::from_le_bytes(raw), 0 | 2),
+                "_damagesMaxValue" => value == 0.0 || value == 10.0,
+                "_damagesDecreaseValue" => value == 0.0 || value == -0.0001,
+                "_damagesRemoveRateFactor" => value == 0.0 || value == 1.0,
+                _ => false,
+            };
+            if !valid { return false; }
+        }
         writes.push((i, bytes));
     }
     for (i, bytes) in writes {
