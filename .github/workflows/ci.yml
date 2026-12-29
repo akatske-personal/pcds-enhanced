@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'dev/dependency-updates']
   pull_request:
 
 # Read-only: nothing in CI publishes or comments.
@@ -37,13 +37,13 @@ jobs:
         working-directory: server
 
       - name: Record Linux artifact provenance
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev/dependency-updates'
         run: |
           cd server/target/release
           sha256sum pcds > pcds.sha256
           git rev-parse HEAD > source-commit.txt
       - name: Keep the tested native Linux binary
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/dev/dependency-updates'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-x86_64-pcds-preview
