@@ -447,7 +447,12 @@ mod lightning_tests {
         assert_eq!(get_f(&g, ann, "_damagesType").to_bits(), 2);
         setting(&mut g, ann, "_damagesMaxValue", 10.0);
         setting(&mut g, ann, "_damagesRemoveRateFactor", 1.0);
-        let advance = |g: &mut Game| { g.time += 0.201; tick(g); };
+        // Advance the full server tick so queued RPCs are dispatched as in play.
+        g.sim_time = Some(0.0);
+        let advance = |g: &mut Game| {
+            g.sim_time = Some(g.sim_time.unwrap() + 0.201);
+            g.tick();
+        };
         for tier in 0..=3 {
             let item = (tier > 0).then(|| give(&mut g, &format!("LightningProtection{tier}"), equipment));
             let reduction = crate::equipment::equipment_value(&g, 1, "LightningProtection");
