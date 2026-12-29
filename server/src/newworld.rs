@@ -175,7 +175,7 @@ mod tests {
         assert!(standard.iter().any(|p| [0, 1, 2].map(|i| p["position"][i].as_f64().unwrap() as f32) == at), "{at:?}");
         assert!(text.contains("\r{\"id\":1,\"woIds\":\"\",\"size\":12}|\n{\"id\":2,\"woIds\":\"\",\"size\":4}\r@"));
         let s = &save.settings;
-        assert_eq!((s["saveDisplayName"].as_str(), s["planetId"].as_str(), s["worldSeed"].as_u64(), s["version"].as_str()), (Some("My World"), Some("Prime"), Some(7), Some("2.103")));
+        assert_eq!((s["saveDisplayName"].as_str(), s["planetId"].as_str(), s["worldSeed"].as_u64(), s["version"].as_str()), (Some("My World"), Some("Prime"), Some(7), Some(net_data.game_version.as_str())));
         assert_eq!((s["mode"].as_str(), s["dyingConsequencesLabel"].as_str(), s["startLocationLabel"].as_str()), (Some("Standard"), Some("DropSomeItems"), Some("Standard")));
         assert_eq!((s["hasPlayedIntro"].as_bool(), s["modded"].as_bool(), s["freeCraft"].as_bool(), s["modifierGaugeDrain"].as_f64()), (Some(false), Some(false), Some(true), Some(0.5)));
         assert!(text.contains("\"hasPlayedIntro\":false,\"gameStartLocation\":\"Standard\"}"), "the enum fields are dropped");

@@ -276,8 +276,8 @@ fn edges(modules: &BTreeSet<String>) -> BTreeMap<String, BTreeSet<String>> {
     rs_files(Path::new(SRC), &mut files);
     let mut edges: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for f in files {
-        let rel = f.strip_prefix(SRC).unwrap().to_string_lossy().to_string();
-        let top = rel.split('/').next().unwrap().trim_end_matches(".rs").to_string();
+        let rel = f.strip_prefix(SRC).unwrap();
+        let top = rel.iter().next().unwrap().to_str().unwrap().trim_end_matches(".rs").to_string();
         if !modules.contains(&top) || test_submodules(&top).contains(f.file_stem().unwrap().to_str().unwrap()) {
             continue;
         }

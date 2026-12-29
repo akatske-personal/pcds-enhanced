@@ -956,6 +956,11 @@ fn a_manifest_text_with_a_control_character_is_refused() {
 #[test]
 fn what_the_host_says_of_a_plugin_has_no_control_character_whatever_the_folder_and_the_files_say() {
     let dir = fresh_dir("terminal");
+    // Windows forbids C0 controls and colons in filenames. Exercise the same
+    // sanitiser with the C1 CSI and next-line controls on that filesystem.
+    #[cfg(windows)]
+    let name = "evil\u{9b}8m\u{85}plugin good running";
+    #[cfg(not(windows))]
     let name = "evil\u{1b}]52;c;ZWNobyBwd25lZA==\u{7}\nplugin good: running";
     let folder = dir.join(name);
     std::fs::create_dir_all(&folder).unwrap();

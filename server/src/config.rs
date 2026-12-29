@@ -807,7 +807,7 @@ mod tests {
     /// nothing else; where it gives a default and the knob has one, they are the same.
     #[test]
     fn the_readme_settings_are_the_server_env_knobs() {
-        let readme = include_str!("../../README.upstream.md");
+        let readme = include_str!("../../README.upstream.md").replace("\r\n", "\n");
         let section = readme.split("\n## Settings\n").nth(1).unwrap().split("\n## ").next().unwrap();
         let documented = rows(section);
         let mut keys: Vec<&str> = documented.iter().map(|(k, _)| k.as_str()).collect();
