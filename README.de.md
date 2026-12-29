@@ -4,7 +4,9 @@
 
 **[Windows Launcher 0.9.2 Beta 2](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.2)** · [Projektseite](https://t8ls.github.io/pcds-enhanced/de/) · [Neueste Version](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Problem melden](https://github.com/t8ls/pcds-enhanced/issues/new)
 
-[English](README.md) · **Deutsch** · [Français](README.fr.md) · [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Testberichte und Fragen](https://github.com/t8ls/pcds-enhanced/issues/9)
+[English](README.md) · **Deutsch** · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
+
+[Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Testberichte und Fragen](https://github.com/t8ls/pcds-enhanced/issues/9)
 
 Ein Community-Fork von [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server) für eine gemeinsame Welt, die erreichbar bleibt, wenn der ursprüngliche Host das Spiel schließt. Die Beta zielt auf **The Planet Crafter 2.210** (Steam-Build **27444506**). Mitspieler nutzen den **unveränderten Steam-Client**.
 
