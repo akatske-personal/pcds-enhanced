@@ -37,6 +37,10 @@ scan the executable for personal paths before packaging and verify the resulting
 SHA-256 independently. Do not distribute debug files, Steamworks files from
 Cargo's output, or the entire Cargo target directory.
 
+## Download links
+
+Use [Latest](https://github.com/t8ls/pcds-enhanced/releases/latest) for the current release. Keep the public asset names `pcds-enhanced-windows-x64.zip`, `pcds-enhanced-linux-x86_64.zip` and `SHA256SUMS` stable across releases. Use the tag for pinned downloads. When combining platform packages, include both binary and both source archives in SHA256SUMS.
+
 ## Package
 Run `package-win.ps1` with the exact source commit that contains these
 files, verified launcher and runtime binaries, and the published

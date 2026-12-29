@@ -38,6 +38,7 @@ if($LASTEXITCODE -or $sourceDifferences){throw 'Published server sources diverge
 if(Test-Path -LiteralPath $OutputDirectory){throw 'Output directory must not exist.'}
 $version=$Tag.Substring(1)
 $base="pcds-enhanced-$version-windows-x64-tpc2.210-steam27444506"
+$binary="pcds-enhanced-windows-x64.zip"
 $d=(New-Item -ItemType Directory -Path $OutputDirectory).FullName
 $stage=(New-Item -ItemType Directory -Path (Join-Path $d 'package-staging')).FullName
 Copy-Item -LiteralPath $RuntimeExe "$stage\pcds.exe"
@@ -56,13 +57,20 @@ try {
   if(!$entry){throw "Missing source member $member"}
   [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,"$stage\$name")
  }
- foreach($name in 'Launcher.cs','Launcher.ico','Launcher.svg','build-icon.cjs','Languages.cs','WorldFiles.cs','WorldManager.cs','Languages/en.json','Languages/de.json','Languages/fr.json','Languages/ru.json','Languages/es.json','Languages/pt-BR.json','Languages/pl.json','Languages/it.json','Languages/tr.json','Languages/zh-CN.json','Languages/zh-TW.json','Languages/ja.json','Languages/ko.json','build-launcher.ps1','README.md','package-win.ps1','..\..\server\Cargo.lock') {
+ $packs=@('en','de','fr','ru','es','pt-BR','pl','it','tr','zh-CN','zh-TW','ja','ko') | ForEach-Object { "Languages/$_.json" }
+ [void][IO.Directory]::CreateDirectory("$stage/Languages")
+ foreach($file in @('MUI-WORLDS.md') + $packs) {
+  $entry=$src.GetEntry("$base-source/packaging/windows/$file")
+  if(!$entry){throw "Missing source member $file"}
+  [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,"$stage/$file")
+ }
+ foreach($name in 'Launcher.cs','Launcher.ico','Launcher.svg','build-icon.cjs','Languages.cs','WorldFiles.cs','WorldManager.cs','build-launcher.ps1','README.md','package-win.ps1','..\..\server\Cargo.lock') {
   $member=if($name -like '*Cargo.lock'){'server/Cargo.lock'}else{"packaging/windows/$name"}
   if(!$src.GetEntry("$base-source/$member")){throw "Missing corresponding source: $member"}
  }
 } finally {$src.Dispose()}
 $meta=@{
-  version=$version; channel='public prerelease'; game='2.210';steam_app=1284190;steam_build=27444506;
+  version=$version; launcher_version=(Get-Item -LiteralPath $LauncherExe).VersionInfo.ProductVersion; channel='beta'; game='2.210';steam_app=1284190;steam_build=27444506;
   source_commit=$SourceCommit; runtime_source_commit=$RuntimeSourceCommit;
   platform='x86_64-pc-windows-msvc'; rust_profile='release';runtime_build_recipe=$RuntimeBuildRecipe;
   runtime_sha256=$RuntimeSha256.ToLowerInvariant();launcher_sha256=$LauncherSha256.ToLowerInvariant();
@@ -75,11 +83,11 @@ $meta=@{
   matching_source_archive="$base-source.zip"
 }
 $meta | ConvertTo-Json | Set-Content -LiteralPath "$stage\BUILD-INFO.json" -Encoding utf8
-Compress-Archive -Path "$stage\*" -DestinationPath "$d\$base.zip" -CompressionLevel Optimal
-$bin=[IO.Compression.ZipFile]::OpenRead("$d\$base.zip")
+Compress-Archive -Path "$stage\*" -DestinationPath "$d\$binary" -CompressionLevel Optimal
+$bin=[IO.Compression.ZipFile]::OpenRead("$d\$binary")
 try {
- $expected=@('BUILD-INFO.json','LICENSE','THIRD_PARTY_LICENSES','START-HERE.de.txt','STEAMWORKS-LOKAL.de.md','pcds.exe','PCDS-Launcher.exe')
- if(Compare-Object @($bin.Entries | ForEach-Object FullName | Sort-Object) @($expected | Sort-Object)){throw 'Unexpected Windows ZIP members.'}
+ $expected=@('BUILD-INFO.json','LICENSE','THIRD_PARTY_LICENSES','START-HERE.de.txt','STEAMWORKS-LOKAL.de.md','pcds.exe','PCDS-Launcher.exe','MUI-WORLDS.md') + $packs
+ if(Compare-Object @($bin.Entries | ForEach-Object { $_.FullName.Replace('\','/') } | Sort-Object) @($expected | Sort-Object)){throw 'Unexpected Windows ZIP members.'}
  foreach($n in 'pcds.exe','PCDS-Launcher.exe'){
   $stream=$bin.GetEntry($n).Open();$sha=[Security.Cryptography.SHA256]::Create()
   try{$hash=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','')}
@@ -87,7 +95,7 @@ try {
   if($hash -ne $(if($n -eq 'pcds.exe'){$RuntimeSha256}else{$LauncherSha256})){throw "Archived executable SHA mismatch ($n)."}
  }
 } finally {$bin.Dispose()}
-foreach($name in @("$base.zip","$base-source.zip")){
+foreach($name in @($binary,"$base-source.zip")){
  $hash=(Get-FileHash -LiteralPath "$d\$name").Hash.ToLowerInvariant()
  "$hash  $name" | Add-Content -LiteralPath "$d\SHA256SUMS" -Encoding ascii
 }

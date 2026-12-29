@@ -1,12 +1,27 @@
 # Serveur dédié The Planet Crafter pour Windows et Linux – PCDS Enhanced
 
-**[0.9.0 Beta 1](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.0-preview.8)** · [Site du projet](https://t8ls.github.io/pcds-enhanced/fr/) · [Dernière version](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Signaler un problème](https://github.com/t8ls/pcds-enhanced/issues/new)
+[![PCDS Enhanced Windows Launcher 0.9.2 Beta 2](packaging/windows/launcher-beta2.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-[English](README.md) · [Deutsch](README.de.md) · **Français** · [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/download/v0.9.0-preview.8/pcds-enhanced-0.9.0-preview.8-windows-x64-tpc2.210-steam27444506.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/download/v0.9.0-preview.8/pcds-enhanced-v0.9.0-preview.8-tpc2.210-steam27444506-g6d1d53df914c-linux-x86_64.zip) · [Retours de test et questions](https://github.com/t8ls/pcds-enhanced/issues/9)
+**[Windows Launcher 0.9.2 Beta 2](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.2)** · [Site du projet](https://t8ls.github.io/pcds-enhanced/fr/) · [Dernière version](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Signaler un problème](https://github.com/t8ls/pcds-enhanced/issues/new)
+
+[English](README.md) · [Deutsch](README.de.md) · **Français** · [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Retours de test et questions](https://github.com/t8ls/pcds-enhanced/issues/9)
 
 PCDS Enhanced est un fork communautaire de [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server). L’idée : retrouver la même partie entre amis sans attendre que la personne qui l’a lancée soit en ligne. Tant que le serveur tourne, chacun peut revenir dans le monde partagé.
 
-La bêta 1 reprend le build de Preview 8. Si vous utilisez déjà Preview 8, aucune mise à jour n’est nécessaire. L’opérateur a confirmé la réussite des essais en jeu, dont le dernier sur Prime. Les tests automatisés couvraient sept planètes.
+La version 0.9.2 Beta 2 met à jour le lanceur Windows. Le serveur Windows et le paquet Linux restent ceux de la bêta 1 (0.9.0-preview.8). Aucune mise à jour nécessaire sous Linux.
+
+## Les 13 langues de The Planet Crafter 2.210
+
+Le lanceur Windows propose toutes les langues de l’interface du jeu. Il démarre en anglais. Choisissez votre langue en haut de la fenêtre, même si le serveur tourne. Vous gardez votre onglet et vos modifications en cours.
+
+**Anglais, allemand, français, espagnol, portugais du Brésil, polonais, russe, italien, turc, japonais, coréen, chinois simplifié et chinois traditionnel.**
+
+Ajoutez un fichier JSON UTF-8 au dossier Languages et rouvrez la liste des langues. Les textes manquants apparaissent en anglais. Les journaux du serveur et les boîtes de dialogue Windows conservent leur propre langue.
+
+Une fois le serveur arrêté, ouvrez Mondes pour créer des points de contrôle, restaurer une sauvegarde ou charger un point de contrôle dans un monde distinct. [Langues et gestion des mondes (EN)](packaging/windows/MUI-WORLDS.md)
+
+> [!WARNING]
+> Transfert expérimental des sauvegardes. Utilisez uniquement des copies de test. Sur Prime, les inventaires des deux joueurs ont été conservés, mais le jeu a remis à zéro l’identifiant de l’hôte. Le serveur a alors attribué ce rôle à l’autre joueur. Conservez une sauvegarde indépendante.
 
 La bêta cible **The Planet Crafter 2.210**, build Steam **27444506**. Les joueurs rejoignent la partie avec leur **jeu Steam non modifié**.
 
@@ -23,11 +38,11 @@ Choisissez l’archive pour **la machine qui héberge le serveur**. Dans les deu
 
 | Solution | Pour démarrer |
 | --- | --- |
-| **Windows x64, ZIP portable natif** | [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/download/v0.9.0-preview.8/pcds-enhanced-0.9.0-preview.8-windows-x64-tpc2.210-steam27444506.zip). Décompressez le ZIP dans un dossier où vous pouvez écrire et ouvrez `PCDS-Launcher.exe`. Sélectionnez le jeu installé via Steam et un dossier de données distinct. Créez un monde de test ou importez une copie JSON, puis lancez le serveur et copiez le code d’invitation. Sans WSL, Docker ni machine virtuelle. |
-| **Linux x86_64, version native** | [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/download/v0.9.0-preview.8/pcds-enhanced-v0.9.0-preview.8-tpc2.210-steam27444506-g6d1d53df914c-linux-x86_64.zip). Décompressez l’archive sur l’hôte Linux et lancez `bash pcds-setup.sh`. glibc 2.35 ou ultérieure ; service système facultatif. Voir le [guide Linux en anglais](INSTALL.md) ou [en allemand](INSTALL.de.md). |
+| **Windows x64, ZIP portable natif** | [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip). Décompressez le ZIP dans un dossier où vous pouvez écrire et ouvrez `PCDS-Launcher.exe`. Sélectionnez le jeu installé via Steam et un dossier de données distinct. Créez un monde de test ou importez une copie JSON, puis lancez le serveur et copiez le code d’invitation. Sans WSL, Docker ni machine virtuelle. |
+| **Linux x86_64, version native** | [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip). Décompressez l’archive sur l’hôte Linux et lancez `bash pcds-setup.sh`. glibc 2.35 ou ultérieure ; service système facultatif. Voir le [guide Linux en anglais](INSTALL.md) ou [en allemand](INSTALL.de.md). |
 | **Machine virtuelle de développement locale** | Elle sert au développement et aux tests isolés. Ce n’est pas un mode d’installation et elle n’est incluse dans aucune archive. Voir les [options de développement et d’hébergement (anglais)](docs/platforms-and-development.md). |
 
-**Prérequis Windows :** Windows x64, .NET Framework 4.8, l’environnement d’exécution Microsoft Visual C++ x64 et la bonne version du jeu dans votre bibliothèque Steam. Le ZIP ne contient ni fichiers du jeu ni DLL Valve. Le lanceur indique comment obtenir ou choisir localement la DLL Steamworks compatible. L’aperçu Windows 8 est destiné à la coopération via Steam, en premier plan, avec administration locale uniquement. Pas de plugins WASM tiers, de mise à jour à chaud Linux ni de connexion directe par IP. Voir le [guide de démarrage Windows (allemand)](packaging/windows/START-HERE.de.txt).
+**Prérequis Windows :** Windows x64, .NET Framework 4.8, l’environnement d’exécution Microsoft Visual C++ x64 et la bonne version du jeu dans votre bibliothèque Steam. Le ZIP ne contient ni fichiers du jeu ni DLL Valve. Le lanceur indique comment obtenir ou choisir localement la DLL Steamworks compatible. Le serveur Windows est destiné à la coopération via Steam, en premier plan, avec administration locale uniquement. Pas de plugins WASM tiers, de mise à jour à chaud Linux ni de connexion directe par IP. Voir le [guide de démarrage Windows (allemand)](packaging/windows/START-HERE.de.txt).
 
 Commencez par un monde de test neuf. Pour reprendre une partie existante, importez une **copie** JSON dans un dossier distinct et gardez l’original intact. Une sauvegarde importée n’est pas forcément réutilisable dans le jeu d’origine après avoir joué sur le serveur. [L’aperçu Linux 2](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.0-preview.2) reste disponible pour **TPC 2.208 / build Steam 27285103**.
 
@@ -45,16 +60,16 @@ Conservez l’original et importez une copie JSON dans un dossier de données di
 
 **Le monde peut-il se mettre en pause quand le serveur est vide ?**
 
-Oui. Activez « Welt ohne Spieler pausieren » dans le lanceur Windows. Le temps de jeu s’arrête et le serveur reste accessible.
+Oui. Activez « Pause sans joueurs » dans le lanceur Windows. Le temps de jeu s’arrête et le serveur reste accessible.
 
 <details>
 <summary>Windows · Options du serveur / Vue d’ensemble</summary>
 
-Lanceur Windows en allemand avec chemins d’exemple. Ouvrez l’image pour l’agrandir.
+Lanceur Windows en français avec chemins d’exemple. Ouvrez l’image pour l’agrandir.
 
-![Options du serveur](https://t8ls.github.io/pcds-enhanced/launcher-1.png)
+![Options du serveur](https://t8ls.github.io/pcds-enhanced/launcher-fr-1.png)
 
-![Vue d’ensemble](https://t8ls.github.io/pcds-enhanced/launcher-0.png)
+![Vue d’ensemble](https://t8ls.github.io/pcds-enhanced/launcher-fr-0.png)
 
 </details>
 

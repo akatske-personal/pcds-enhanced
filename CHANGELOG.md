@@ -19,6 +19,20 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
+## [0.9.2-beta.2] - 2026-12-29
+
+### Windows Launcher 0.9.2 Beta 2
+
+- All 13 interface languages of The Planet Crafter 2.210. English, German, French, Spanish, Brazilian Portuguese, Polish, Russian, Italian, Turkish, Japanese, Korean, Simplified Chinese and Traditional Chinese.
+- Switch languages without restarting or losing edits. Reopen the list to discover JSON packs. English is the default and fallback.
+- Create checkpoints, restore backups or load a separate world. The new Windows icon and title distinguish the launcher version from the game build.
+- **Experimental transfers**. Experimental save transfers. Use disposable copies only. In a two-player test on Prime, inventory items survived the round trip, but the game reset the host ID to 0 and the server assigned the host role to the other player. Keep an independent backup.
+
+**Breaking changes**. No server, protocol or save format changes. Windows and Linux still run 0.9.0-preview.8.
+
+**Upgrade**. Save and stop the server. Back up the data folder. Extract the Windows ZIP into a fresh writable folder and select the existing data folder. Check the world and settings before starting. Linux hosts can keep their existing installation.
+
+
 ## [0.9.0-preview.8] - 2026-12-22
 
 ### Breaking changes

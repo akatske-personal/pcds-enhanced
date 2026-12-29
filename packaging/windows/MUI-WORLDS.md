@@ -1,12 +1,14 @@
-# PCDS Enhanced · Windows launcher 0.9.2 Beta 2 · Local development build
+# PCDS Enhanced · Windows launcher 0.9.2 Beta 2
 
-The server executable is the unmodified Preview 8 / Beta 1 runtime for Steam build 27444506 (2.210). This launcher has not been released. Keep an independent backup of any world you value. Test with disposable copies before using the transfer tools. In a local test with two saved players, the game reset the host ID to zero. The server then reassigned the host role. Use disposable copies for round trips. Steam Cloud and live co-op remain unverified.
+The server executable is the unmodified Preview 8 / Beta 1 runtime for Steam build 27444506 (2.210). Keep an independent backup of any world you value. Test with disposable copies before using the transfer tools. In a local test with two saved players, the game reset the host ID to zero. The server then reassigned the host role. Use disposable copies for round trips. Steam Cloud and live co-op remain unverified.
 
 ## First start
 
-Open PCDS-Launcher.exe in a writable directory. With portable.flag present the initial data folder is Data beside the launcher. Keep it separate from Steam and from local game saves. The launcher supports one active world per server. The game path and data folder must be reselected after exiting if you use other paths. The original Windows prerequisites still apply.
+Open PCDS-Launcher.exe in a writable directory. The public Windows ZIP uses %LOCALAPPDATA%\PCDS-Enhanced\2.210 by default. If you add portable.flag, the initial data folder is Data beside the launcher. Keep it separate from Steam and from local game saves. The launcher supports one active world per server. The game path and data folder must be reselected after exiting if you use other paths. The original Windows prerequisites still apply.
 
 ## Language packs
+
+English, German, French, Spanish, Brazilian Portuguese, Polish, Russian, Italian, Turkish, Japanese, Korean, Simplified Chinese and Traditional Chinese.
 
 English is the default. Changing the language updates the open window immediately, even while the server is running. The selected tab, world and unapplied edits stay in place. The choice is stored in language.txt next to the executable. Server output, native dialogs, OS exceptions, proper names and game data keep their original language.
 
