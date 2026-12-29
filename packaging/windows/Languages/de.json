@@ -23,7 +23,7 @@
   "game": "Steam-Spielordner",
   "data": "Spielstände und Daten",
   "auto": "Automatisch speichern (Minuten)",
-  "autoHelp": "0: nur manuell oder beim Stoppen. Pausieren hält die Spielzeit an; der Server bleibt erreichbar.",
+  "autoHelp": "0 speichert nur manuell oder beim Stoppen. In der Pause ruht die Produktion. Der Server bleibt erreichbar.",
   "limit": "Spielerlimit",
   "keep": "Backups behalten (0 = keine)",
   "interval": "Backup-Abstand (Min., bei Speicherung)",

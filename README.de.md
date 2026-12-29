@@ -1,8 +1,8 @@
 # The Planet Crafter Dedicated Server für Windows und Linux – PCDS Enhanced
 
-[![PCDS Enhanced Windows Launcher 0.9.2 Beta 2](packaging/windows/launcher-beta2.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[Windows Launcher 0.9.2 Beta 2](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.2)** · [Projektseite](https://t8ls.github.io/pcds-enhanced/de/) · [Neueste Version](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Problem melden](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v9.2.3-beta.3)** · [Projektseite](https://t8ls.github.io/pcds-enhanced/de/) · [Neueste Version](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Problem melden](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · **Deutsch** · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -10,7 +10,9 @@
 
 Ein Community-Fork von [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server) für eine gemeinsame Welt, die erreichbar bleibt, wenn der ursprüngliche Host das Spiel schließt. Die Beta zielt auf **The Planet Crafter 2.210** (Steam-Build **27444506**). Mitspieler nutzen den **unveränderten Steam-Client**.
 
-0.9.2 Beta 2 aktualisiert den Windows-Launcher. Der Windows-Server und das Linux-Paket entsprechen weiterhin Beta 1 (0.9.0-preview.8). Linux-Hosts brauchen kein Update.
+**9.2.3 Beta 3 · Magnetaris**
+
+Windows und Linux unterstützen jetzt die Produktion reaktivierter Anlagen auf Magnetaris. Aluminium und Eis brauchen 65 Sekunden, Nahrung 80. Das Magnetwerkzeug bewegt Objekte bei aktivem Strahl. Blitzschaden und Plasmasammlung wurden korrigiert. [Anlagen und Produktion](docs/MAGNETARIS.md)
 
 ## Alle 13 Sprachen von The Planet Crafter 2.210
 

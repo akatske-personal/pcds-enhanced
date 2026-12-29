@@ -23,7 +23,7 @@
   "game": "Dossier du jeu",
   "data": "Données et parties",
   "auto": "Sauvegarde auto (minutes)",
-  "autoHelp": "0 pour enregistrer manuellement ou à l’arrêt. Le serveur reste accessible en pause.",
+  "autoHelp": "À 0, sauvegarde manuelle ou à l’arrêt. La pause suspend la production. Le serveur reste accessible.",
   "limit": "Limite de joueurs",
   "keep": "Copies à garder (0 désactive)",
   "interval": "Intervalle de copie (minutes)",

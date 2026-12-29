@@ -19,6 +19,23 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
+## [9.2.3-beta.3] - 2026-12-29
+
+### Magnetaris on Windows and Linux
+
+- Restored facilities now use their own power rules. Aluminium, ice, food and rocket engines enter their output inventories. The restored launch pad builds and launches rockets automatically.
+- Plasma and water collectors respect resource type and location. Lightning collectors use the game's lightning zones. Lightning damage and protection follow the affected player.
+- Magnetic tool movement updates during the beam. The Windows launcher explains paused production in all 13 languages.
+- Updated server dependencies and the 2.210 RPC inventory.
+
+### Breaking changes
+
+Server and launcher now report 9.2.3 Beta 3. Old format 8 scene tables can lack lightning zones. Extract fresh tables from the matching game build. The Steam client remains on 2.210, build 27444506.
+
+### Upgrade
+
+Save and stop the old server and keep a separate backup. Extract the complete package into a new directory. Windows users can select the existing data folder. Linux users should follow INSTALL.md for an existing 2.210 world. Check the [Magnetaris guide](docs/MAGNETARIS.md) before troubleshooting production.
+
 ## [0.9.2-beta.2] - 2026-12-29
 
 ### Windows Launcher 0.9.2 Beta 2

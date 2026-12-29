@@ -1,8 +1,8 @@
 # The Planet Crafter · Servidor dedicado – PCDS Enhanced
 
-[![PCDS Enhanced Windows Launcher 0.9.2 Beta 2](packaging/windows/launcher-beta2.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[Windows Launcher 0.9.2 Beta 2](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.2)** · [Sitio web](https://t8ls.github.io/pcds-enhanced/es/) · [Última versión](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Informar de un problema](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v9.2.3-beta.3)** · [Sitio web](https://t8ls.github.io/pcds-enhanced/es/) · [Última versión](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Informar de un problema](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -10,9 +10,11 @@
 
 Aloja un mundo compartido de The Planet Crafter en Windows o Linux. Mientras el servidor siga activo, tus amigos podrán entrar por Steam aunque tú no estés jugando.
 
-**The Planet Crafter 2.210 · Versión de Steam 27444506 · PCDS 0.9.0-preview.8**
+**The Planet Crafter 2.210 · Versión de Steam 27444506 · PCDS 9.2.3-beta.3**
 
-La versión 0.9.2 Beta 2 actualiza el lanzador de Windows. El servidor de Windows y el paquete de Linux siguen en la Beta 1 (Preview 8). En Linux no hace falta actualizar.
+**9.2.3 Beta 3 · Magnetaris**
+
+En Windows y Linux, las instalaciones reactivadas de Magnetaris ya producen aluminio y hielo en 65 segundos y comida en 80. La herramienta magnética mueve objetos mientras el rayo está activo. Se han corregido el daño por rayos y la recogida de plasma. [Guía de instalaciones](docs/MAGNETARIS.md)
 
 ## 13 idiomas · The Planet Crafter 2.210
 

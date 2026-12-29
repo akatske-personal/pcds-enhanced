@@ -25,8 +25,8 @@ def main():
     parser.add_argument('version', help='preview label, for example v0.9.0-preview.2')
     parser.add_argument('output_dir', type=Path, help='new directory')
     args = parser.parse_args()
-    if not re.fullmatch(r'v\d+\.\d+\.\d+-preview\.\d+', args.version):
-        parser.error('expected a versioned preview label')
+    if not re.fullmatch(r'v\d+\.\d+\.\d+-(?:preview|beta)\.\d+', args.version):
+        parser.error('expected a versioned preview or beta label')
     here = Path(__file__).resolve().parent
     root = here.parents[2]
     if git(root, 'status', '--porcelain', '--untracked-files=normal'):

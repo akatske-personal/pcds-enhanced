@@ -38,6 +38,7 @@ steam_runtime() {
 run_world() {
     [[ -d "$state" && ! -L "$state" && -f "$state/.ready" && -s "$state/world.json" && -f "$state/data/2.210/netdata.json" ]] ||
       die 'Keine eingerichtete Testwelt. Zuerst bash pcds-setup.sh aufrufen.'
+    python3 "$pkg/check-tables.py" "$state/data/2.210" || die 'Szenendaten fehlen oder sind veraltet. Welt sichern und mit neuen Tabellen separat einrichten.'
     [[ -f "$state/.water-surfaces-v4" && -f "$state/data/2.210/tables-format" && $(<"$state/data/2.210/tables-format") == 8 ]] ||
       die 'Diese Testwelt hat noch keine geprüften Wassertabellen. Spielstand sichern und mit dem passenden Vorschaupaket in einer getrennten Installation importieren.'
     steam_runtime
@@ -163,6 +164,7 @@ PYDLC
 if [[ "$mode" == dlc ]]; then edit_dlcs; exit; fi
 
 if [[ -f "$state/.ready" && ! -L "$state" ]]; then
+    python3 "$pkg/check-tables.py" "$state/data/2.210" || die 'Szenendaten fehlen oder sind veraltet. Welt sichern und mit neuen Tabellen separat einrichten.'
     [[ -f "$state/.water-surfaces-v4" && -f "$state/data/2.210/tables-format" && $(<"$state/data/2.210/tables-format") == 8 ]] ||
       die 'Vorhandene Testwelt hat ältere Tabellen. Nicht überschrieben. Für diese Vorschau eine Sicherungskopie in einem getrennten Serverkonto importieren.'
     printf 'Testwelt existiert bereits: %s\nZum Starten: bash pcds-setup.sh run\nFür einen Systemdienst: bash pcds-setup.sh service\n' "$state"

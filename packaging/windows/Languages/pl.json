@@ -23,7 +23,7 @@
   "game": "Folder gry Steam",
   "data": "Zapisy i dane",
   "auto": "Autozapis (min)",
-  "autoHelp": "0 oznacza zapis ręczny lub przy zatrzymaniu. Serwer jest dostępny podczas pauzy.",
+  "autoHelp": "Przy 0 zapis następuje ręcznie lub przy wyłączeniu. Pauza wstrzymuje produkcję. Serwer pozostaje dostępny.",
   "limit": "Limit graczy",
   "keep": "Zachowane kopie (0 wyłącza)",
   "interval": "Odstęp między kopiami (min)",

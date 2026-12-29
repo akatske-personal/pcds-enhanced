@@ -1,6 +1,6 @@
-# PCDS Enhanced · Windows launcher 0.9.2 Beta 2
+# PCDS Enhanced · Windows launcher 9.2.3 Beta 3
 
-The server executable is the unmodified Preview 8 / Beta 1 runtime for Steam build 27444506 (2.210). Keep an independent backup of any world you value. Test with disposable copies before using the transfer tools. In a local test with two saved players, the game reset the host ID to zero. The server then reassigned the host role. Use disposable copies for round trips. Steam Cloud and live co-op remain unverified.
+The package includes the 9.2.3 Beta 3 server for Steam build 27444506 (2.210). Keep an independent backup of any world you value. Test with disposable copies before using the transfer tools. In a local test with two saved players, the game reset the host ID to zero. The server then reassigned the host role. Use disposable copies for round trips. Steam Cloud and live co-op remain unverified.
 
 ## First start
 

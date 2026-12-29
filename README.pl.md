@@ -1,8 +1,8 @@
 # The Planet Crafter · Serwer dedykowany – PCDS Enhanced
 
-[![PCDS Enhanced Windows Launcher 0.9.2 Beta 2](packaging/windows/launcher-beta2.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[Windows Launcher 0.9.2 Beta 2](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.2)** · [Strona projektu](https://t8ls.github.io/pcds-enhanced/pl/) · [Najnowsza wersja](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Zgłoś problem](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v9.2.3-beta.3)** · [Strona projektu](https://t8ls.github.io/pcds-enhanced/pl/) · [Najnowsza wersja](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Zgłoś problem](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **Polski** · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -10,9 +10,11 @@
 
 Uruchom wspólny świat The Planet Crafter w systemie Windows lub Linux. Dopóki serwer działa, znajomi mogą dołączyć przez Steam nawet wtedy, gdy jesteś offline.
 
-**The Planet Crafter 2.210 · Wersja Steam 27444506 · PCDS 0.9.0-preview.8**
+**The Planet Crafter 2.210 · Wersja Steam 27444506 · PCDS 9.2.3-beta.3**
 
-Wersja 0.9.2 Beta 2 aktualizuje program uruchamiający dla Windows. Serwer Windows i pakiet dla Linuksa pozostały w wersji Beta 1 (Preview 8). Na Linuksie aktualizacja nie jest potrzebna.
+**9.2.3 Beta 3 · Magnetaris**
+
+Na Windows i Linuksie ponownie uruchomione instalacje na Magnetaris produkują aluminium i lód w 65 sekund, a żywność w 80. Narzędzie magnetyczne przesuwa obiekty przy aktywnej wiązce. Poprawiono obrażenia od piorunów i zbieranie plazmy. [Poradnik instalacji na Magnetaris](docs/MAGNETARIS.md)
 
 ## 13 języków · The Planet Crafter 2.210
 

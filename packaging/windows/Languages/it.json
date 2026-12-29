@@ -23,7 +23,7 @@
   "game": "Cartella gioco Steam",
   "data": "Salvataggi e dati",
   "auto": "Salvataggio automatico (minuti)",
-  "autoHelp": "Con 0 si salva solo manualmente o all'arresto. In pausa il server resta raggiungibile.",
+  "autoHelp": "Con 0 si salva a mano o all’arresto. La pausa sospende la produzione e il server resta accessibile.",
   "limit": "Limite giocatori",
   "keep": "Backup da tenere (0 per disattivare)",
   "interval": "Intervallo backup (minuti)",

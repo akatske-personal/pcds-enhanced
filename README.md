@@ -1,8 +1,8 @@
 # The Planet Crafter Dedicated Server – PCDS Enhanced
 
-[![PCDS Enhanced Windows Launcher 0.9.2 Beta 2](packaging/windows/launcher-beta2.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[Windows Launcher 0.9.2 Beta 2](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.2)** · [Project site](https://t8ls.github.io/pcds-enhanced/) · [Latest release](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Report an issue](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v9.2.3-beta.3)** · [Project site](https://t8ls.github.io/pcds-enhanced/) · [Latest release](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Report an issue](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -10,7 +10,9 @@
 
 A community fork of [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server) for running a shared world that stays available when the person who started it logs off. Our beta targets **The Planet Crafter 2.210** (Steam build **27444506**) and keeps players on the **unmodified Steam client**.
 
-0.9.2 Beta 2 updates the Windows launcher. The Windows server and Linux package are unchanged from Beta 1 (0.9.0-preview.8). Existing Linux hosts need no update.
+**9.2.3 Beta 3 · Magnetaris**
+
+Windows and Linux now support production at restored Magnetaris facilities. Aluminium and ice take 65 seconds, food takes 80. The magnetic tool moves objects while the beam is active. Lightning damage and plasma collection have also been corrected. [Facility guide](docs/MAGNETARIS.md)
 
 ## All 13 languages of The Planet Crafter 2.210
 

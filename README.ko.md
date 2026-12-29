@@ -1,8 +1,8 @@
 # The Planet Crafter · 전용 서버 – PCDS Enhanced
 
-[![PCDS Enhanced Windows Launcher 0.9.2 Beta 2](packaging/windows/launcher-beta2.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[Windows Launcher 0.9.2 Beta 2](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.2)** · [프로젝트 사이트](https://t8ls.github.io/pcds-enhanced/ko/) · [최신 버전](https://github.com/t8ls/pcds-enhanced/releases/latest) · [문제 신고](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v9.2.3-beta.3)** · [프로젝트 사이트](https://t8ls.github.io/pcds-enhanced/ko/) · [최신 버전](https://github.com/t8ls/pcds-enhanced/releases/latest) · [문제 신고](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · **한국어** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -10,9 +10,11 @@
 
 Windows 또는 Linux에서 The Planet Crafter 월드를 공유하세요. 서버가 실행 중이면 내가 오프라인일 때도 친구들이 Steam을 통해 참여할 수 있습니다.
 
-**The Planet Crafter 2.210 · Steam 빌드 27444506 · PCDS 0.9.0-preview.8**
+**The Planet Crafter 2.210 · Steam 빌드 27444506 · PCDS 9.2.3-beta.3**
 
-0.9.2 Beta 2에서는 Windows 런처만 업데이트했습니다. Windows 서버와 Linux 패키지는 Beta 1(Preview 8)과 같습니다. Linux 사용자는 업데이트할 필요가 없습니다.
+**9.2.3 Beta 3 · Magnetaris**
+
+Windows와 Linux에서 Magnetaris의 재가동 시설이 알루미늄과 얼음은 65초, 식량은 80초마다 생산합니다. 자기 도구의 광선이 켜져 있는 동안 물체가 움직입니다. 낙뢰 피해와 플라스마 수집도 수정했습니다. [시설 안내](docs/MAGNETARIS.md)
 
 ## 13개 언어 · The Planet Crafter 2.210
 

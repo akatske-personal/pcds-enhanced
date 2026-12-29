@@ -23,7 +23,7 @@
   "game": "Pasta do jogo",
   "data": "Partidas e dados",
   "auto": "Salvamento automático (min)",
-  "autoHelp": "0 para salvar manualmente ou ao parar. O servidor continua acessível em pausa.",
+  "autoHelp": "Com 0, salve manualmente ou ao parar o servidor. A pausa interrompe a produção e mantém o servidor acessível.",
   "limit": "Limite de jogadores",
   "keep": "Backups mantidos (0 desativa)",
   "interval": "Intervalo de backups (min)",

@@ -5,7 +5,9 @@ Stop and back up your world before upgrading. Extract fresh format 8 tables. Mis
 This unofficial preview targets Steam App 1284190, game 2.210, Steam Build
 27444506. Use the normal Steam client to join. This preview is intentionally not
 marked stable. See BUILD-INFO.json for the exact source commit and binary SHA-256.
-Run `pcds --version` to check for 0.9.0-preview.8.
+Run `pcds --version` to check for 9.2.3-beta.3.
+
+On Magnetaris, regenerate tables from the installed game to include lightning zones. Restored aluminium and ice facilities produce after 65 seconds of active simulation.
 
 ## What is in this preview
 
@@ -35,7 +37,7 @@ join code or private save. Native Windows has a separate download in Releases.
 From the exact clean source checkout used to build the tested Linux binary:
 
 ```sh
-python3 packaging/beta/linux/package-preview.py /path/to/pcds BINARY_SHA256 v0.9.0-preview.8 /path/to/new-stage
+python3 packaging/beta/linux/package-preview.py /path/to/pcds BINARY_SHA256 v9.2.3-beta.3 /path/to/new-stage
 ```
 
 This stages an executable ZIP, a separate matching source archive and

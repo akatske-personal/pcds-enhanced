@@ -23,7 +23,7 @@
   "game": "Steam game folder",
   "data": "Saves and data",
   "auto": "Autosave (minutes)",
-  "autoHelp": "0 saves only manually or on stop. Pausing keeps the server reachable.",
+  "autoHelp": "0 saves only manually or on stop. Pausing stops production while the server stays online.",
   "limit": "Player limit",
   "keep": "Backups to keep (0 disables)",
   "interval": "Backup interval (minutes)",

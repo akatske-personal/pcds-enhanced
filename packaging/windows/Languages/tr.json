@@ -23,7 +23,7 @@
   "game": "Steam oyun klasörü",
   "data": "Kayıtlar ve veriler",
   "auto": "Otomatik kayıt (dakika)",
-  "autoHelp": "0 seçilirse yalnızca elle veya durdururken kaydedilir. Duraklatıldığında sunucuya erişilebilir.",
+  "autoHelp": "0 seçilirse yalnızca elle veya durdururken kaydedilir. Duraklatınca üretim durur ve sunucu erişilebilir kalır.",
   "limit": "Oyuncu sınırı",
   "keep": "Tutulacak yedek sayısı (0 kapatır)",
   "interval": "Yedekleme aralığı (dakika)",

@@ -145,8 +145,11 @@ impl Ctx {
     fn new() -> Result<Ctx> {
         let exe = std::env::current_exe().map_err(|e| format!("where is this program: {e}"))?;
         let dir = exe.parent().ok_or("this program has no folder")?.to_path_buf();
-        let checkout = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let (root, web) = if dir.starts_with(checkout.join("target")) {
+        // The distributed binary must not embed the build machine checkout path.
+        let checkout = dir.ancestors().find(|p| p.ends_with("target"))
+            .and_then(Path::parent)
+            .filter(|p| p.ends_with("server") && p.join("Cargo.toml").is_file());
+        let (root, web) = if let Some(checkout) = checkout {
             (checkout.parent().ok_or("no checkout folder")?.to_path_buf(), checkout.join("web/index.html"))
         } else {
             (dir.clone(), dir.join("web/index.html"))

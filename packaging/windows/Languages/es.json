@@ -23,7 +23,7 @@
   "game": "Carpeta del juego",
   "data": "Partidas y datos",
   "auto": "Autoguardado (min)",
-  "autoHelp": "0 para guardar manualmente o al detener. El servidor sigue accesible en pausa.",
+  "autoHelp": "Con 0 solo se guarda a mano o al detener el servidor. La pausa detiene la producción y el servidor sigue accesible.",
   "limit": "Límite de jugadores",
   "keep": "Copias a guardar (0 desactiva)",
   "interval": "Intervalo de copias (min)",

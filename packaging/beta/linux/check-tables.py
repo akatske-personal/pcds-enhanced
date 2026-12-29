@@ -58,6 +58,7 @@ def main(folder):
     for planet, count in COUNTS.items():
         scene = json.loads(read(f"scenes/{planet}.json"))
         if planet == "Magnetaris":
+            require(len(scene.get("lightningZones", [])) == 12, "Magnetaris: lightningZones")
             links = scene.get("linkedSpawns", [])
             require(len(links) == 19 and len({link["source"] for link in links}) == 19,
                     "Magnetaris: linkedSpawns")
