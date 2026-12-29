@@ -98,17 +98,35 @@ fn current_start_schema(game: &Game) -> bool {
 fn start(game: &mut Game, wo: i32, speed: f32, initial: f32, direction: i32) {
     if !initial.is_finite() || !(-1..=1).contains(&direction) { return; }
     // Scene world objects have positive ids below the players'; 0 would make a fresh one.
-    if wo <= 0 || !crate::model::is_from_scene(wo) || !speed.is_finite() || speed < MIN_SPEED {
+    if wo <= 0 || !crate::model::is_from_scene(wo) || !speed.is_finite() || speed < 0.0 {
+        return;
+    }
+    if speed < MIN_SPEED {
+        // A centered magnet stops moving even before the user releases it.
+        if direction != 0 && current_start_schema(game)
+            && let Some(i) = game.ext.animals.interpolation.active.shift_remove(&wo)
+            && let Some(w) = game.wos.get_mut(&wo)
+        {
+            let at = (i.start_value + i.speed * (game.time - i.start_time) * i.direction as f32).clamp(0.0, 1.0);
+            w.setting = 0;
+            w.growth = stored_growth(at, true);
+            game.net.rpc_scene(Target::All, "SceneInterpolationHandler.StopInterpolationClientRpc", &[json!(wo), json!(at)]);
+        }
         return;
     }
     let modern = current_start_schema(game);
     let mut direction = direction;
+    let mut running = None;
     if let Some(i) = game.ext.animals.interpolation.active.get_mut(&wo) {
         if modern && direction == 0 { direction = -i.direction; }
-        if !modern || i.direction == direction {
+        if !modern {
             if speed > i.speed { i.speed = speed; }
             return;
         }
+        // A new aim changes speed in either direction. Rebase at the live
+        // position so the new speed never applies to time already elapsed.
+        if i.direction == direction && i.speed == speed { return; }
+        running = Some((i.start_value + i.speed * (game.time - i.start_time) * i.direction as f32).clamp(0.0, 1.0));
     } else if game.ext.animals.interpolation.active.len() >= MAX_ACTIVE {
         return;
     }
@@ -117,7 +135,8 @@ fn start(game: &mut Game, wo: i32, speed: f32, initial: f32, direction: i32) {
         game.create_world_object(group, wo, true);
     }
     let growth = game.wos[&wo].growth;
-    let current = if !modern { growth / 100.0 }
+    let current = if let Some(at) = running { at }
+        else if !modern { growth / 100.0 }
         else if growth == 0.0 { initial.clamp(0.0, 1.0) }
         else { saved_position(growth).clamp(0.0, 1.0) };
     if direction == 0 {
@@ -195,6 +214,29 @@ mod tests {
     }
 
     #[test]
+    fn magnet_updates_reach_observers_before_release() {
+        let Some((mut g, _)) = world() else { return };
+        if !current_start_schema(&g) { return; }
+        join(&mut g, 2, "Bob");
+        g.time = GameTime::at(10.0);
+        send_start(&mut g, 1, ELEVATOR, 0.125, 1);
+        for (speed, direction, position, time) in [(0.5, 1, 0.125, 11.0), (0.25, 1, 0.625, 12.0), (0.125, -1, 0.875, 13.0)] {
+            step(&mut g, 1.0);
+            g.net.out.clear();
+            send_start(&mut g, 1, ELEVATOR, speed, direction);
+            let updates = sent(&g, "SceneInterpolationHandler.StartInterpolationClientRpc");
+            assert_eq!(updates.len(), 1);
+            assert_eq!(updates[0].to, Target::All);
+            assert_eq!(updates[0].args, vec![json!(ELEVATOR), json!(position), json!(speed), json!(direction), json!(time)]);
+        }
+        step(&mut g, 1.0);
+        g.net.out.clear();
+        send_start(&mut g, 1, ELEVATOR, 0.0, -1);
+        assert_eq!(one(&g, "SceneInterpolationHandler.StopInterpolationClientRpc"), vec![json!(ELEVATOR), json!(0.75)]);
+        assert_eq!(g.wos[&ELEVATOR].setting, 0);
+    }
+
+    #[test]
     fn intermediate_start_and_stop_preserve_position() {
         let Some((mut g, _)) = world() else { return };
         if g.net.spec.hash(INITIAL_POSITION).is_none() { return; }
@@ -251,9 +293,13 @@ mod tests {
         send_start(&mut g, 1, ELEVATOR, 0.25, 0);
         let start = sent(&g, "SceneInterpolationHandler.StartInterpolationClientRpc");
         assert_eq!(start.into_iter().map(|s| (s.to, s.args)).collect::<Vec<_>>(), vec![(Target::All, vec![json!(ELEVATOR), json!(0.0), json!(0.25), json!(1), json!(10.0)])], "at 0: up");
-        // Faster asked while running: the speed goes up, nothing else.
+        // Legacy lifts ignore a slower request. Modern movement can slow down.
         send_start(&mut g, 1, ELEVATOR, 0.5, 1);
         send_start(&mut g, 1, ELEVATOR, 0.1, 1);
+        if current_start_schema(&g) {
+            assert_eq!(g.ext.animals.interpolation.active[&ELEVATOR].speed, 0.1);
+            send_start(&mut g, 1, ELEVATOR, 0.5, 1);
+        }
         assert_eq!(g.ext.animals.interpolation.active[&ELEVATOR].speed, 0.5);
         step(&mut g, 1.0);
         assert_eq!(g.wos[&ELEVATOR].growth, 50.0);
