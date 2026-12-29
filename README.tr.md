@@ -1,8 +1,8 @@
 # The Planet Crafter · Özel sunucu – PCDS Enhanced
 
-[![PCDS Enhanced 9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 0.9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[PCDS Enhanced 9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v9.2.3-beta.3)** · [Proje sitesi](https://t8ls.github.io/pcds-enhanced/tr/) · [Son sürüm](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Sorun bildir](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 0.9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.3)** · [Proje sitesi](https://t8ls.github.io/pcds-enhanced/tr/) · [Son sürüm](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Sorun bildir](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · **Türkçe** · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -10,9 +10,9 @@
 
 Windows veya Linux üzerinde ortak bir The Planet Crafter dünyası kurun. Sunucu çalıştığı sürece siz çevrimdışıyken bile arkadaşlarınız Steam üzerinden katılabilir.
 
-**The Planet Crafter 2.210 · Steam derlemesi 27444506 · PCDS 9.2.3-beta.3**
+**The Planet Crafter 2.210 · Steam derlemesi 27444506 · PCDS 0.9.2-beta.3**
 
-**9.2.3 Beta 3 · Magnetaris**
+**0.9.2.3 Beta 3 · Magnetaris**
 
 Windows ve Linux üzerinde Magnetaris’te yeniden etkinleştirilen tesisler 65 saniyede alüminyum ve buz, 80 saniyede yiyecek üretir. Manyetik araç ışın etkinken nesneleri hareket ettirir. Yıldırım hasarı ve plazma toplama düzeltildi. [Tesis rehberi](docs/MAGNETARIS.md)
 

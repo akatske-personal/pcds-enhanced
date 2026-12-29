@@ -1,8 +1,8 @@
 # The Planet Crafter · 专用服务器 – PCDS Enhanced
 
-[![PCDS Enhanced 9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 0.9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[PCDS Enhanced 9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v9.2.3-beta.3)** · [项目网站](https://t8ls.github.io/pcds-enhanced/zh-cn/) · [最新版本](https://github.com/t8ls/pcds-enhanced/releases/latest) · [报告问题](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 0.9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.3)** · [项目网站](https://t8ls.github.io/pcds-enhanced/zh-cn/) · [最新版本](https://github.com/t8ls/pcds-enhanced/releases/latest) · [报告问题](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **简体中文** · [繁體中文](README.zh-TW.md)
 
@@ -10,9 +10,9 @@
 
 在 Windows 或 Linux 上搭建 The Planet Crafter 共享世界。只要服务器保持运行，即使你不在线，好友也能通过 Steam 加入。
 
-**The Planet Crafter 2.210 · Steam 构建号 27444506 · PCDS 9.2.3-beta.3**
+**The Planet Crafter 2.210 · Steam 构建号 27444506 · PCDS 0.9.2-beta.3**
 
-**9.2.3 Beta 3 · Magnetaris**
+**0.9.2.3 Beta 3 · Magnetaris**
 
 Windows 和 Linux 版均已修复 Magnetaris 设施重新激活后不生产的问题。铝和冰的生产周期为 65 秒，食物为 80 秒。磁力工具发射光束时即可移动物体。另修复了雷击伤害和等离子体收集问题。 [设施指南](docs/MAGNETARIS.md)
 

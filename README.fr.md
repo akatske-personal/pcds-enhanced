@@ -1,8 +1,8 @@
 # Serveur dédié The Planet Crafter pour Windows et Linux – PCDS Enhanced
 
-[![PCDS Enhanced 9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 0.9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[PCDS Enhanced 9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v9.2.3-beta.3)** · [Site du projet](https://t8ls.github.io/pcds-enhanced/fr/) · [Dernière version](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Signaler un problème](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 0.9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.3)** · [Site du projet](https://t8ls.github.io/pcds-enhanced/fr/) · [Dernière version](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Signaler un problème](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -10,7 +10,7 @@
 
 PCDS Enhanced est un fork communautaire de [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server). L’idée : retrouver la même partie entre amis sans attendre que la personne qui l’a lancée soit en ligne. Tant que le serveur tourne, chacun peut revenir dans le monde partagé.
 
-**9.2.3 Beta 3 · Magnetaris**
+**0.9.2.3 Beta 3 · Magnetaris**
 
 Sous Windows et Linux, les installations réactivées sur Magnetaris produisent de nouveau. Comptez 65 secondes pour l’aluminium et la glace, 80 pour la nourriture. L’outil magnétique déplace les objets tant que le rayon est actif. Les dégâts de foudre et la collecte de plasma ont été corrigés. [Guide des installations](docs/MAGNETARIS.md)
 

@@ -19,7 +19,7 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
-## [9.2.3-beta.3] - 2026-12-29
+## [0.9.2-beta.3] - 2026-12-29
 
 ### Magnetaris on Windows and Linux
 
@@ -30,7 +30,7 @@ Every release has two parts a reader can rely on:
 
 ### Breaking changes
 
-Server and launcher now report 9.2.3 Beta 3. Old format 8 scene tables can lack lightning zones. Extract fresh tables from the matching game build. The Steam client remains on 2.210, build 27444506.
+The launcher displays 0.9.2.3 Beta 3. The server reports 0.9.2-beta.3. If you installed the earlier misnumbered Magnetaris build, switch packages manually because automatic version comparisons treat it as newer. Old format 8 scene tables can lack lightning zones. Extract fresh tables from the matching game build. The Steam client remains on 2.210, build 27444506.
 
 ### Upgrade
 

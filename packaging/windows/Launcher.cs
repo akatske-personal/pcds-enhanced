@@ -20,9 +20,9 @@ using System.Web.Script.Serialization;
 [assembly: System.Reflection.AssemblyInformationalVersion(Program.LauncherVersion)]
 
 static class Program {
- const string Release = "9.2.3", Beta = "3";
+ const string Release = "0.9.2", Beta = "3";
  internal const string BuildVersion = Release + "." + Beta;
- internal const string LauncherVersion = Release + " Beta " + Beta;
+ internal const string LauncherVersion = BuildVersion + " Beta " + Beta;
  [STAThread] static int Main(string[] args) {
   Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
   try {

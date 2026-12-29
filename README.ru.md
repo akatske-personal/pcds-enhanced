@@ -1,8 +1,8 @@
 # The Planet Crafter · Выделенный сервер – PCDS Enhanced
 
-[![PCDS Enhanced 9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 0.9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[PCDS Enhanced 9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v9.2.3-beta.3)** · [Сайт проекта](https://t8ls.github.io/pcds-enhanced/ru/) · [Последняя версия](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Сообщить о проблеме](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 0.9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.3)** · [Сайт проекта](https://t8ls.github.io/pcds-enhanced/ru/) · [Последняя версия](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Сообщить о проблеме](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · **Русский** · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -10,9 +10,9 @@
 
 Создайте общий мир The Planet Crafter на Windows или Linux. Пока сервер работает, друзья могут подключаться через Steam, даже когда вас нет в игре.
 
-**The Planet Crafter 2.210 · Сборка Steam 27444506 · PCDS 9.2.3-beta.3**
+**The Planet Crafter 2.210 · Сборка Steam 27444506 · PCDS 0.9.2-beta.3**
 
-**9.2.3 Beta 3 · Magnetaris**
+**0.9.2.3 Beta 3 · Magnetaris**
 
 В Windows и Linux восстановленные установки на Magnetaris производят алюминий и лёд за 65 секунд, а еду за 80. Магнитный инструмент перемещает объекты при активном луче. Исправлены урон от молний и сбор плазмы. [Руководство по установкам](docs/MAGNETARIS.md)
 

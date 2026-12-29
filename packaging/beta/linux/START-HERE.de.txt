@@ -1,6 +1,6 @@
 PCDS Enhanced · Linux-Preview für The Planet Crafter 2.210
 
-9.2.3 Beta 3 · Vor dem Wechsel den Server stoppen und die Welt sichern.
+0.9.2.3 Beta 3 · Vor dem Wechsel den Server stoppen und die Welt sichern.
 Spieldaten mit der neuen Version frisch einlesen lassen (Tabellenformat 8).
 Drohnen bevorzugen bei gleicher Priorität kurze Wege und legen Fracht
 bei gescheiterten Lieferungen ab. Gespeicherte Werte bleiben wirksam.
