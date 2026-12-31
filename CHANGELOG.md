@@ -19,6 +19,14 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
+* **Auto-crafter range (the game's).** `crafting.autoCrafterRange` multiplies the distance
+  auto-crafters, Incubator T2 and launch platform T2 reach for ingredients.
+
+### Upgrade
+
+Nothing to do: the rule keeps the game's own distance until set. Before a rollback to a server
+without it, reset it (`pcds rules set crafting.autoCrafterRange=null`).
+
 ## [0.9.2-beta.3] - 2026-12-29
 
 ### Magnetaris on Windows and Linux
