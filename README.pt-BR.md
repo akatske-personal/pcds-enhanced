@@ -1,20 +1,20 @@
 # The Planet Crafter · Servidor dedicado – PCDS Enhanced
 
-[![PCDS Enhanced 0.9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 0.9.2.4 Beta 4](packaging/windows/launcher-beta4.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[PCDS Enhanced 0.9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.3)** · [Site do projeto](https://t8ls.github.io/pcds-enhanced/pt-br/) · [Versão mais recente](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Relatar problema](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 0.9.2.4 Beta 4](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.4)** · [Site do projeto](https://t8ls.github.io/pcds-enhanced/pt-br/) · [Versão mais recente](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Relatar problema](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · **Português (Brasil)** · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Somas de verificação](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
-**Versão em desenvolvimento** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Opções do servidor → Alcance da fabricação auto. (×) (1–10). Padrão 1×. Com 2×, o fabricante automático e a incubadora T2 alcançam 40 m e a plataforma de lançamento T2 alcança 30 m. O círculo no jogo não muda.
+**0.9.2.4 Beta 4** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Opções do servidor → Alcance da fabricação auto. (×) (1–10). Padrão 1×. Com 2×, o fabricante automático e a incubadora T2 alcançam 40 m e a plataforma de lançamento T2 alcança 30 m. O círculo no jogo não muda.
 
 Hospede um mundo compartilhado de The Planet Crafter no Windows ou Linux. Enquanto o servidor estiver ativo, seus amigos podem entrar pelo Steam mesmo quando você estiver offline.
 
-**The Planet Crafter 2.210 · Versão Steam 27444506 · PCDS 0.9.2-beta.3**
+**The Planet Crafter 2.210 · Versão Steam 27444506 · PCDS 0.9.2-beta.4**
 
-**0.9.2.3 Beta 3 · Magnetaris**
+**Magnetaris**
 
 No Windows e no Linux, as instalações reativadas de Magnetaris produzem alumínio e gelo em 65 segundos e comida em 80. A ferramenta magnética move objetos enquanto o feixe está ativo. Corrigimos o dano de raios e a coleta de plasma. [Guia das instalações](docs/MAGNETARIS.md)
 

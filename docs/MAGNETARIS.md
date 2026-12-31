@@ -1,8 +1,8 @@
-# Magnetaris · PCDS Enhanced 0.9.2.3 Beta 3
+# Magnetaris · PCDS Enhanced 0.9.2.4 Beta 4
 
 [English](../README.md) · [Deutsch](../README.de.md) · [Français](../README.fr.md)
 
-Windows file version 0.9.2.3 · Server and release tag `0.9.2-beta.3`. If you installed the misnumbered build, use a fresh package directory and switch manually.
+Windows file version 0.9.2.4 · Server and release tag `0.9.2-beta.4`. If you installed the misnumbered build, use a fresh package directory and switch manually.
 
 ## Checking production
 

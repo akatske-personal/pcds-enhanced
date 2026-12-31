@@ -19,6 +19,14 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
+## [0.9.2-beta.4] - 2026-12-31
+
+### Breaking changes
+
+Compose now builds locally. Use the complete source tree. No snapshot or save format change.
+
+### Changes
+
 * **Auto-crafter range.** `crafting.autoCrafterRange` multiplies the distance
   auto-crafters, Incubator T2 and launch platform T2 reach for ingredients.
   Set it in the Windows launcher's general server options in all 13 languages.
@@ -26,6 +34,8 @@ Every release has two parts a reader can rely on:
 * **Docker Compose runs PCDS Enhanced.** `compose.yaml` pulled the published PCDS image, so
   `docker compose up -d` started that server instead of this one. It now builds the image from the
   checkout it is in. See the [Compose guide](docs/COMPOSE.md) for setup and updates.
+  A new container respects `PCDS_STEAM=off` at first setup. Existing settings remain in
+  `data/server.env`. Compose now enables water-follow like both native launchers.
 
 ### Upgrade
 

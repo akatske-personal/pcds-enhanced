@@ -1,18 +1,18 @@
 # The Planet Crafter Dedicated Server – PCDS Enhanced
 
-[![PCDS Enhanced 0.9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 0.9.2.4 Beta 4](packaging/windows/launcher-beta4.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[PCDS Enhanced 0.9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.3)** · [Project site](https://t8ls.github.io/pcds-enhanced/) · [Latest release](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Report an issue](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 0.9.2.4 Beta 4](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.4)** · [Project site](https://t8ls.github.io/pcds-enhanced/) · [Latest release](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Report an issue](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Test reports and questions](https://github.com/t8ls/pcds-enhanced/issues/9)
 
-**Development build** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Server settings → Auto-crafter range (×) (1–10). Default 1×. At 2×, auto-crafters and Incubator T2 reach 40 m and launch platform T2 reaches 30 m. The in-game circle stays the same.
+**0.9.2.4 Beta 4** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Server settings → Auto-crafter range (×) (1–10). Default 1×. At 2×, auto-crafters and Incubator T2 reach 40 m and launch platform T2 reaches 30 m. The in-game circle stays the same.
 
 A community fork of [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server) for running a shared world that stays available when the person who started it logs off. Our beta targets **The Planet Crafter 2.210** (Steam build **27444506**) and keeps players on the **unmodified Steam client**.
 
-**0.9.2.3 Beta 3 · Magnetaris**
+**Magnetaris**
 
 Windows and Linux now support production at restored Magnetaris facilities. Aluminium and ice take 65 seconds, food takes 80. The magnetic tool moves objects while the beam is active. Lightning damage and plasma collection have also been corrected. [Facility guide](docs/MAGNETARIS.md)
 

@@ -1,20 +1,20 @@
 # The Planet Crafter · 전용 서버 – PCDS Enhanced
 
-[![PCDS Enhanced 0.9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 0.9.2.4 Beta 4](packaging/windows/launcher-beta4.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[PCDS Enhanced 0.9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.3)** · [프로젝트 사이트](https://t8ls.github.io/pcds-enhanced/ko/) · [최신 버전](https://github.com/t8ls/pcds-enhanced/releases/latest) · [문제 신고](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 0.9.2.4 Beta 4](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.4)** · [프로젝트 사이트](https://t8ls.github.io/pcds-enhanced/ko/) · [최신 버전](https://github.com/t8ls/pcds-enhanced/releases/latest) · [문제 신고](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · **한국어** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [체크섬](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
-**개발 버전** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → 서버 설정 → 자동 제작기 범위 (배율) (1–10). 기본값은 1배입니다. 2배로 설정하면 자동 제작기와 T2 부화기는 40 m, T2 발사대는 30 m까지 도달합니다. 게임에 표시되는 원의 크기는 그대로입니다.
+**0.9.2.4 Beta 4** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → 서버 설정 → 자동 제작기 범위 (배율) (1–10). 기본값은 1배입니다. 2배로 설정하면 자동 제작기와 T2 부화기는 40 m, T2 발사대는 30 m까지 도달합니다. 게임에 표시되는 원의 크기는 그대로입니다.
 
 Windows 또는 Linux에서 The Planet Crafter 월드를 공유하세요. 서버가 실행 중이면 내가 오프라인일 때도 친구들이 Steam을 통해 참여할 수 있습니다.
 
-**The Planet Crafter 2.210 · Steam 빌드 27444506 · PCDS 0.9.2-beta.3**
+**The Planet Crafter 2.210 · Steam 빌드 27444506 · PCDS 0.9.2-beta.4**
 
-**0.9.2.3 Beta 3 · Magnetaris**
+**Magnetaris**
 
 Windows와 Linux에서 Magnetaris의 재가동 시설이 알루미늄과 얼음은 65초, 식량은 80초마다 생산합니다. 자기 도구의 광선이 켜져 있는 동안 물체가 움직입니다. 낙뢰 피해와 플라스마 수집도 수정했습니다. [시설 안내](docs/MAGNETARIS.md)
 

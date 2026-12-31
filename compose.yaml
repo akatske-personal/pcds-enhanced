@@ -31,6 +31,8 @@ services:
     environment:
       PUID: "${PUID:-1000}"   # owner of ./data on the host (id -u)
       PGID: "${PGID:-1000}"
+      PCDS_STEAM: "${PCDS_STEAM:-on}"  # initial setting only, then data/server.env wins
+      PCDS_DEV: "water-follow"  # match the native 2.210 launchers
     stop_grace_period: 90s
     # Docker's default log driver never rotates; this keeps at most 50 MB (docs/monitoring.md).
     logging:
