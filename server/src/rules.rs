@@ -28,6 +28,7 @@ pub struct Rules {
     pub world: World,
     pub drones: Drones,
     pub rockets: Rockets,
+    pub crafting: Crafting,
     pub players: Players,
     pub chat: Chat,
     pub backup: Backup,
@@ -41,6 +42,21 @@ pub struct Rules {
 #[serde(default, rename_all = "camelCase", deny_unknown_fields)]
 pub struct Rockets {
     pub server_flight: bool,
+}
+
+/// What helps players craft. Read at each use, so a change applies to the next one.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
+pub struct Crafting {
+    /// How far auto-crafters (and the machines that are one inside: Incubator T2, launch platform
+    /// T2) reach for ingredients, times the game's own distance.
+    pub auto_crafter_range: f32,
+}
+
+impl Default for Crafting {
+    fn default() -> Self {
+        Crafting { auto_crafter_range: 1.0 }
+    }
 }
 
 /// The format 7 binary layout is frozen; new rules travel by name in the snapshot header.
@@ -72,6 +88,7 @@ pub mod snapshot {
             meteo, gauges, speed, death, loot, limits, world, players, chat, backup, update,
             drones: Drones::default(),
             rockets: Rockets::default(),
+            crafting: Crafting::default(),
             save: Save { autosave_minutes: save.autosave_minutes, backups_kept: save.backups_kept, backup_minutes: save.backup_minutes, ..Default::default() },
             log: Log { trace, ..Default::default() },
         })
@@ -276,11 +293,14 @@ pub struct Drones {
     pub avoid_obstacles: bool,
     /// What a drone carries when its delivery fails is dropped on the ground instead of destroyed.
     pub keep_cargo: bool,
+    /// Once the drone visualization rocket is launched, every drone of the planet reaches every
+    /// player, not only those near them, so the game's map draws them all (logistics::visibility).
+    pub show_on_map: bool,
 }
 
 impl Default for Drones {
     fn default() -> Self {
-        Self { nearest_first: true, avoid_obstacles: false, keep_cargo: true }
+        Self { nearest_first: true, avoid_obstacles: false, keep_cargo: true, show_on_map: false }
     }
 }
 
@@ -500,11 +520,17 @@ impl Rules {
         }
     }
 
-    /// Omit the disabled extension so older banks can still read the file and snapshot header.
+    /// Omit the disabled extensions so older banks can still read the file and snapshot header.
     pub fn persisted(&self) -> Result<Value, serde_json::Error> {
         let mut value = serde_json::to_value(self)?;
         if !self.rockets.server_flight {
             value.as_object_mut().unwrap().remove("rockets");
+        }
+        if !self.drones.show_on_map {
+            value["drones"].as_object_mut().unwrap().remove("showOnMap");
+        }
+        if self.crafting == Crafting::default() {
+            value.as_object_mut().unwrap().remove("crafting");
         }
         Ok(value)
     }
@@ -635,7 +661,7 @@ mod tests {
 
     #[test]
     fn drone_defaults_respect_explicit_opt_out_and_reset() {
-        let defaults = Drones { nearest_first: true, avoid_obstacles: false, keep_cargo: true };
+        let defaults = Drones { nearest_first: true, avoid_obstacles: false, keep_cargo: true, show_on_map: false };
         assert_eq!(Rules::default().drones, defaults);
         for text in ["{}", r#"{"drones":{}}"#] {
             assert_eq!(Rules::parse(text).unwrap().drones, defaults);

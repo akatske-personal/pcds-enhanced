@@ -31,6 +31,10 @@ const MANAGER: &str = "LogisticManager";
 /// SetTasksCoroutine(1f).
 const TASKS_EVERY: f32 = 1.0;
 const UP: f32 = 2.0;
+/// drones.showOnMap: ticks between what a player's map gets of a drone too far to be seen.
+const MAP_EVERY: i32 = 15;
+/// drones.showOnMap: ticks between looks for the launched rocket.
+const ROCKET_EVERY: u64 = 30;
 /// Bound dispatch/topology-change bursts instead of planning a whole fleet in one tick.
 const ROUTES_PER_FRAME: usize = 16;
 /// NetworkObject.SceneObject flag.
@@ -109,6 +113,11 @@ struct Drone {
     route_epoch: u64,
     /// Clients the drone is hidden from (NetworkHide).
     hidden: Vec<u64>,
+    /// drones.showOnMap: clients that have the drone only for their map, and where they last got it.
+    #[serde(skip)]
+    far: Vec<u64>,
+    #[serde(skip)]
+    far_sent: Option<V3>,
 }
 
 /// LogisticManager.DroneAccessData.
@@ -141,6 +150,9 @@ pub struct Logistics {
     tasks: HashMap<u32, Task>,
     next_task: u32,
     stations: Slots<i32, Station>,
+    /// drones.showOnMap: whether the drone visualization rocket is up, and when to look again.
+    #[serde(skip)]
+    map_rocket: (bool, u64),
     drones: IndexMap<i32, Drone>,
     fleet: IndexSet<i32>,
     access_created: bool,
@@ -610,7 +622,7 @@ fn frame(game: &mut Game, tick: u64) {
         game.ext.logistics.next_tasks = now + TASKS_EVERY;
         tasks_coroutine(game);
     }
-    visibility(game);
+    visibility(game, tick);
 }
 
 /// drones.avoidObstacles: rebuild only after construction/destruction; routes are cached between
@@ -1498,6 +1510,8 @@ fn awake_drone(game: &mut Game, wo: i32, c: &Doc, vis: &Doc) {
         route_goal: None,
         route_epoch: 0,
         hidden: Vec::new(),
+        far: Vec::new(),
+        far_sent: None,
     };
     game.ext.logistics.drones.insert(wo, drone);
     game.ext.logistics.check_busy.push(wo);
@@ -1774,21 +1788,52 @@ fn send_transforms(game: &mut Game, tick: i32) {
         if !active || o.owner != 0 {
             continue;
         }
-        if let Some(state) = dr.transform.tick(dr.position, dr.rotation, tick) {
-            let body = motion::message(net, dr.behaviour, &state);
-            let hidden = dr.hidden.clone();
-            send_to_observers(game, &hidden, NETWORK_TRANSFORM, body);
+        let near = dr.transform.tick(dr.position, dr.rotation, tick).map(|state| motion::message(net, dr.behaviour, &state));
+        // Spread over the ticks, so that a fleet does not come in one burst.
+        let due = !dr.far.is_empty() && (tick.wrapping_add(d)).rem_euclid(MAP_EVERY) == 0 && dr.far_sent != Some(dr.position);
+        let far = due.then(|| {
+            dr.far_sent = Some(dr.position);
+            (dr.far.clone(), motion::message(net, dr.behaviour, &motion::Transform::whole(dr.position, dr.rotation, tick)))
+        });
+        if let Some(body) = near {
+            let without = [dr.hidden.as_slice(), dr.far.as_slice()].concat();
+            send_to_observers(game, &without, NETWORK_TRANSFORM, body);
+        }
+        if let Some((clients, body)) = far {
+            for c in clients {
+                game.net.out.push((Target::Only(c), NETWORK_TRANSFORM, body.clone()));
+            }
         }
     }
 }
 
+/// drones.showOnMap is on and the drone visualization rocket (UiWindowMap.groupRocketDrones) was
+/// launched: a rocket sent to space stays a world object without a place.
+fn on_map(game: &mut Game, now: u64) -> bool {
+    if !game.rules.drones.show_on_map {
+        game.ext.logistics.map_rocket = (false, 0);
+        return false;
+    }
+    let (up, next) = game.ext.logistics.map_rocket;
+    if now < next {
+        return up;
+    }
+    let group = game.data.singletons["UiWindowMap"]["groupRocketDrones"].as_str().and_then(|r| game.data.group_of_ref(r));
+    let up = group.is_some_and(|g| game.wos.values().any(|w| w.group == g && !w.is_placed()));
+    game.ext.logistics.map_rocket = (up, now + ROCKET_EVERY);
+    up
+}
+
 /// DroneNetworkVibility: drones far from a player (30 to 100 m, shorter with more drones) or
 /// on another planet are hidden from that player. The real server leaves its own (host)
-/// player out; every player here is a remote one.
-fn visibility(game: &mut Game) {
+/// player out; every player here is a remote one. With drones.showOnMap and the rocket up, the
+/// far ones of this planet stay (the game's map draws the marker each drone carries) and are
+/// told their way less often.
+fn visibility(game: &mut Game, tick: u64) {
     if game.ext.logistics.drones.is_empty() {
         return;
     }
+    let map = on_map(game, tick);
     let count = game.ext.logistics.drones.len() as f32;
     let current = game.planet_hash();
     let players: Vec<(u64, V3)> = game
@@ -1807,13 +1852,27 @@ fn visibility(game: &mut Game) {
         let dr = game.ext.logistics.drones.get_mut(&d).unwrap();
         let Some(net) = dr.net else { continue };
         dr.hidden.retain(|c| player_ids.contains(c));
+        dr.far.retain(|c| player_ids.contains(c));
         hidden_from.clear();
         hidden_from.extend(dr.hidden.iter().copied());
         let [min, max, most] = dr.visibility;
         let range = min + (max - min) * (1.0 - (count / most).min(1.0));
         let mut changes = Vec::new();
         for (c, p) in &players {
-            let far = !active || motion::distance_sq(dr.position, *p) > range * range;
+            let distant = motion::distance_sq(dr.position, *p) > range * range;
+            let far = !active || (distant && !map);
+            let map_only = distant && !far;
+            let was = dr.far.contains(c);
+            if map_only && !was {
+                dr.far.push(*c);
+            } else if !map_only && was {
+                dr.far.retain(|x| x != c);
+                // Near again: from here on only what changes is sent, so first all of it.
+                if !far {
+                    let state = motion::Transform::whole(dr.position, dr.rotation, tick as i32);
+                    game.net.out.push((Target::Only(*c), NETWORK_TRANSFORM, motion::message(net, dr.behaviour, &state)));
+                }
+            }
             let hidden = hidden_from.contains(c);
             if far && !hidden {
                 dr.hidden.push(*c);

@@ -19,6 +19,17 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
+* **All drones for everyone's map (off).** With `drones.showOnMap`, every player's game gets all
+  drones of the planet once the drone visualization rocket is launched, not only those near them.
+  The game draws them on the host's map only: a player needs the Drones On Map mod to see them.
+* **Auto-crafter range (the game's).** `crafting.autoCrafterRange` multiplies the distance
+  auto-crafters, Incubator T2 and launch platform T2 reach for ingredients.
+
+### Upgrade
+
+Nothing to do: both rules keep the game's own behaviour until set. Before a rollback to a
+server without them, reset the ones you set (`pcds rules set KEY=null`).
+
 ## [0.9.2-beta.3] - 2026-12-29
 
 ### Magnetaris on Windows and Linux

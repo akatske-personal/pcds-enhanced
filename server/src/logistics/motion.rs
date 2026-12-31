@@ -208,6 +208,12 @@ impl Transform {
         (!values.is_empty()).then(|| state(flags, tick, &values))
     }
 
+    /// The whole state, for a client that did not get every change: it needs no earlier one.
+    pub fn whole(position: V3, rotation: Q, tick: i32) -> Vec<u8> {
+        let flags = POSITION_BITS.iter().fold(ROT_Y | INTERPOLATE | RELIABLE_SEQUENCED, |f, b| f | b);
+        state(flags, tick, &[position[0], position[1], position[2], euler_y(rotation)])
+    }
+
     /// The object's custom sync data for a spawn (NetworkTransform.OnSynchronize): one behaviour
     /// with the full state, flagged as a synchronization.
     pub fn sync_tail(behaviour: u16, position: V3, rotation: Q, tick: i32) -> Vec<u8> {

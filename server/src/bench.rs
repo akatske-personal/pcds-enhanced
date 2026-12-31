@@ -499,7 +499,7 @@ fn drones_on_a_late_world() {
     for (name, nearest, avoid, keep) in [("the game's order and flight", false, false, false), ("drones.nearestFirst", true, false, false), ("drones.avoidObstacles", false, true, false), ("drones.keepCargo", false, false, true), ("all three rules", true, true, true)] {
         let mut g = load(&e);
         g.rules.world.dlc_planets = vec!["Humble".into()];
-        g.rules.drones = crate::rules::Drones { nearest_first: nearest, avoid_obstacles: avoid, keep_cargo: keep };
+        g.rules.drones = crate::rules::Drones { nearest_first: nearest, avoid_obstacles: avoid, keep_cargo: keep, show_on_map: false };
         if avoid && let Err(why) = g.data.drone_navigation.get() {
             println!("drones: {name}: skipped, {why}");
             continue;

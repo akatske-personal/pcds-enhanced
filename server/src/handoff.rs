@@ -452,6 +452,7 @@ fn restore_settings(g: &mut Game, head: Head) -> Result<(), String> {
         let mut expected = g.rules.clone();
         expected.drones.clone_from(&rules.drones);
         expected.rockets.clone_from(&rules.rockets);
+        expected.crafting.clone_from(&rules.crafting);
         expected.save.verify_backups = rules.save.verify_backups;
         expected.log.format.clone_from(&rules.log.format);
         expected.log.level.clone_from(&rules.log.level);
@@ -626,7 +627,9 @@ mod tests {
         g.rules.speed.growth = 2.0;
         g.rules.drones.nearest_first = false;
         g.rules.drones.keep_cargo = false;
+        g.rules.drones.show_on_map = true;
         g.rules.rockets.server_flight = true;
+        g.rules.crafting.auto_crafter_range = 2.0;
         g.rules.drones.avoid_obstacles = true;
         g.rules.save.verify_backups = true;
         g.access.lists.operators = vec!["76561198000000001".into()];
@@ -665,6 +668,7 @@ mod tests {
         assert!(!back.rules.save.verify_backups);
         assert_eq!(back.rules.drones, crate::rules::Drones::default());
         assert!(!back.rules.rockets.server_flight);
+        assert_eq!(back.rules.crafting, crate::rules::Crafting::default());
         assert!(back.access.lists.operators.is_empty());
         assert_eq!(back.access.lists.banned_names, g.access.lists.banned_names);
         assert_eq!(back.rules.log.format, "text");
