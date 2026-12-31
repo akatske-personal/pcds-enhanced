@@ -23,4 +23,4 @@ __pycache__/
 # Scratch space.
 /scratch/
 # A mod built by hand.
-/mods/*/out/
+/mods/out/
