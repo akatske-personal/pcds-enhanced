@@ -293,11 +293,14 @@ pub struct Drones {
     pub avoid_obstacles: bool,
     /// What a drone carries when its delivery fails is dropped on the ground instead of destroyed.
     pub keep_cargo: bool,
+    /// Once the drone visualization rocket is launched, every drone of the planet reaches every
+    /// player, not only those near them, so the game's map draws them all (logistics::visibility).
+    pub show_on_map: bool,
 }
 
 impl Default for Drones {
     fn default() -> Self {
-        Self { nearest_first: true, avoid_obstacles: false, keep_cargo: true }
+        Self { nearest_first: true, avoid_obstacles: false, keep_cargo: true, show_on_map: false }
     }
 }
 
@@ -523,6 +526,9 @@ impl Rules {
         if !self.rockets.server_flight {
             value.as_object_mut().unwrap().remove("rockets");
         }
+        if !self.drones.show_on_map {
+            value["drones"].as_object_mut().unwrap().remove("showOnMap");
+        }
         if self.crafting == Crafting::default() {
             value.as_object_mut().unwrap().remove("crafting");
         }
@@ -655,7 +661,7 @@ mod tests {
 
     #[test]
     fn drone_defaults_respect_explicit_opt_out_and_reset() {
-        let defaults = Drones { nearest_first: true, avoid_obstacles: false, keep_cargo: true };
+        let defaults = Drones { nearest_first: true, avoid_obstacles: false, keep_cargo: true, show_on_map: false };
         assert_eq!(Rules::default().drones, defaults);
         for text in ["{}", r#"{"drones":{}}"#] {
             assert_eq!(Rules::parse(text).unwrap().drones, defaults);

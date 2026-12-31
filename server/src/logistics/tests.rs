@@ -1201,7 +1201,7 @@ fn deliveries_on_a_downloaded_world_clear_the_real_map() {
         }
     }
     let mut game = Game::with_clock(net, data, spec, save, scenes, Some(0.0));
-    game.rules.drones = crate::rules::Drones { nearest_first: true, avoid_obstacles: true, keep_cargo: true };
+    game.rules.drones = crate::rules::Drones { nearest_first: true, avoid_obstacles: true, keep_cargo: true, show_on_map: false };
     let map = game.data.drone_navigation.get().expect("extracted collision map required");
     build(&mut game, "EnergyGenerator6", [560.0, 20.0, 600.0]);
     let station = build(&mut game, "DroneStation1", [580.0, 20.0, 600.0]);
@@ -1928,4 +1928,90 @@ fn loaded_save_reserves_once_and_never_discards_existing_cargo() {
         let g = crate::testkit::reload(&mut g);
         assert!(g.wos.contains_key(&cargo));
     }
+}
+
+/// The drone transforms and spawns a client got since the last look.
+fn drone_messages(g: &mut Game, client: u64, net: u64) -> (usize, usize, usize) {
+    let mut n = (0, 0, 0);
+    for (to, kind, body) in std::mem::take(&mut g.net.out) {
+        if to != Target::Only(client) && to != Target::All { continue; }
+        let object = || Reader::new(&body).packed_u64();
+        match kind {
+            NETWORK_TRANSFORM if object() == Some(net) => n.0 += 1,
+            CREATE_OBJECT => n.1 += 1,
+            DESTROY_OBJECT if object() == Some(net) => n.2 += 1,
+            _ => {}
+        }
+    }
+    n
+}
+
+/// drones.showOnMap: with the rule on, a player far from a drone gets it once the rocket is
+/// launched (not while it stands on its platform), and told its way at most twice a second.
+#[test]
+fn every_player_gets_the_drones_for_their_map_once_the_rocket_is_launched() {
+    let Some((mut g, drone, _, supply, _, mut tick)) = drone_control_loaded() else { return };
+    let (near, far) = (crate::testkit::join(&mut g, 1, "Ann"), crate::testkit::join(&mut g, 2, "Bo"));
+    let at = |g: &mut Game, player: u64, position: V3| g.net.objects.get_mut(&player).unwrap().position = position;
+    at(&mut g, near, [25.0, 2.0, 20.0]);
+    at(&mut g, far, [900.0, 2.0, 900.0]);
+    let platform = build(&mut g, "LaunchPlatform", [200.0, 10.0, 200.0]);
+    let rocket = build(&mut g, "RocketDrones1", [197.0, 15.556, 184.042_3]);
+    let mut run = |g: &mut Game, ticks: u64| {
+        for _ in 0..ticks {
+            tick += 1;
+            frame(g, tick);
+        }
+        tick as i32
+    };
+    // It carries to and fro for the whole test.
+    for _ in 0..12 { add(&mut g, "Iron", supply); }
+    let net = |g: &Game| g.wos[&drone].net.unwrap();
+    let hidden = |g: &Game| g.ext.logistics.drones[&drone].hidden.clone();
+
+    // The game's way: hidden from the one far away, with the rule off or the rocket not launched.
+    run(&mut g, 2);
+    assert_eq!(hidden(&g), vec![2]);
+    g.rules.drones.show_on_map = true;
+    run(&mut g, 40);
+    assert_eq!(hidden(&g), vec![2], "the rocket is still on its platform");
+    let object = g.wos[&platform].net.unwrap();
+    assert!(crate::rockets::rpc(&mut g, 1, object, 0, "ConstructibleProxy.SendInSpaceServerRpc", &Args(vec![])));
+    assert!(!g.wos[&rocket].is_placed());
+
+    g.net.out.clear();
+    run(&mut g, 31);
+    assert!(hidden(&g).is_empty());
+    let id = net(&g);
+    let (_, created, gone) = drone_messages(&mut g, 2, id);
+    assert_eq!((created, gone), (1, 0), "the far player got the drone");
+    run(&mut g, 60);
+    assert_eq!(net(&g), id, "still flying");
+    let out = g.net.out.clone();
+    let (to_far, _, _) = drone_messages(&mut g, 2, id);
+    g.net.out = out;
+    let (to_near, _, _) = drone_messages(&mut g, 1, id);
+    assert!((1..=4).contains(&to_far), "{to_far} in two seconds");
+    assert!(to_near > 2 * to_far, "{to_near} to the player who sees it");
+
+    // Coming near, they get its whole state at once and then every change.
+    at(&mut g, far, [25.0, 2.0, 20.0]);
+    let now = run(&mut g, 1);
+    assert!(g.ext.logistics.drones[&drone].far.is_empty());
+    let d = &g.ext.logistics.drones[&drone];
+    let whole = motion::message(id, d.behaviour, &motion::Transform::whole(d.position, d.rotation, now));
+    assert!(g.net.out.contains(&(Target::Only(2), NETWORK_TRANSFORM, whole)));
+    at(&mut g, far, [900.0, 2.0, 900.0]);
+
+    // The launched rocket is known after a restart and a hot update; the rule off hides them again.
+    let mut again = crate::testkit::reload(&mut g);
+    again.rules.drones.show_on_map = true;
+    assert!(on_map(&mut again, 1), "after a restart");
+    run(&mut g, 1);
+    g.rules.drones.show_on_map = false;
+    g.net.out.clear();
+    run(&mut g, 1);
+    assert_eq!(hidden(&g), vec![2]);
+    let id = net(&g);
+    assert_eq!(drone_messages(&mut g, 2, id).2, 1, "taken away once");
 }

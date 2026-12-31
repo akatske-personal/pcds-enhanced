@@ -627,6 +627,7 @@ mod tests {
         g.rules.speed.growth = 2.0;
         g.rules.drones.nearest_first = false;
         g.rules.drones.keep_cargo = false;
+        g.rules.drones.show_on_map = true;
         g.rules.rockets.server_flight = true;
         g.rules.crafting.auto_crafter_range = 2.0;
         g.rules.drones.avoid_obstacles = true;

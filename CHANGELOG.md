@@ -19,6 +19,18 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
+### Changes
+
+* **All drones on every player's map (off).** The game draws the drones on the map for the host only.
+  With `drones.showOnMap`, every player's game gets all drones of the planet once the drone
+  visualization rocket is launched, not only those near them. The new client mod
+  [Drones On Map](mods/drones-on-map) draws them for a player who joined.
+
+### Upgrade
+
+Nothing to do: the rule keeps the game's own behaviour until set. Before a rollback to a server
+without it, run `pcds rules set drones.showOnMap=null`.
+
 ## [0.9.2-beta.4] - 2026-12-31
 
 ### Breaking changes

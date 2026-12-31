@@ -25,3 +25,5 @@ __pycache__/
 /extractor/
 # Scratch space.
 /scratch/
+# A mod built by hand.
+/mods/out/
