@@ -1,17 +1,19 @@
 # docker compose up -d        then: docker compose logs -f
 #
+# The first start builds the image from this folder, a checkout of the release you want to run.
+#
 # ./data holds everything the server keeps: worlds/ (copy a save there to add a world),
 # server.env, rules.json, access.json, the game tables and backups. Manage it with
 # `docker compose exec pcds pcds worlds | world use NAME | players | rules | gui`.
 #
-# Updates (docs/docker.md): `docker compose exec pcds pcds upgrade` installs the latest release into
-# ./data/bin and hands the running world over to it, players stay connected; the rule
-# update.auto does that by itself (`docker compose exec pcds pcds rules set update.auto=true`). `docker compose pull && docker compose up -d` recreates the
-# container (every player disconnects): the image's release runs unless ./data/bin holds a
-# newer one (the container's log and `pcds status` say which runs).
+# Updates (docs/docker.md): check out the new release, then `docker compose up -d --build`. It
+# recreates the container (every player disconnects): the image's release runs unless ./data/bin
+# holds a newer one (the container's log and `pcds status` say which runs). `pcds upgrade` and the
+# rule update.auto hand the running world over instead, players stay connected; they need a release
+# feed in PCDS_RELEASES.
 services:
   pcds:
-    image: ghcr.io/perara/planet-crafter-dedicated-server:latest
+    build: .
     restart: unless-stopped
     # command: ["--planet", "Selenea"]   # the options of the first world, when there is none yet
     ports:

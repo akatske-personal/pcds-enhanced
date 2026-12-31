@@ -256,18 +256,21 @@ world (the bank is 21 MiB), 256 MiB for 100000 objects (43 MiB), 512 MiB for 200
 
 ## Compose
 
-[compose.yaml](../compose.yaml) is the file to start from. Update notes:
+[compose.yaml](../compose.yaml) is the file to start from. It builds the image from the checkout it
+is in: the published `ghcr.io/perara/planet-crafter-dedicated-server` images are PCDS releases, not
+PCDS Enhanced ones. Update notes:
 
 ```bash
 docker compose exec pcds pcds upgrade        # hot update, players stay (the container keeps running)
 docker compose exec pcds pcds status         # which release runs, from which bank, against the image's
-docker compose pull && docker compose up -d  # a new image: every player disconnects; the rule above decides what runs
+docker compose up -d --build                 # a new image, after checking out the new release: every player disconnects; the rule above decides what runs
 docker compose exec pcds pcds upgrade --check
 ```
 
 Set the rule `update.auto` (`docker compose exec pcds pcds rules set update.auto=true`) for updates by themselves. With it, or after any
-`pcds upgrade`, `docker compose pull` no longer changes what runs until the image is newer than
-the banks; if you would rather the image decide, leave auto updates off and update by pulling.
+`pcds upgrade`, a new image no longer changes what runs until it is newer than the banks; if you
+would rather the image decide, leave auto updates off and update by building. `pcds upgrade` and
+`update.auto` need a release feed in `PCDS_RELEASES`; without one, a new image is the way to update.
 Measured: image 0.6.3 with auto updates on, a release found 10 minutes after the start, installed
 and flipped; then `docker compose up -d` with the 0.6.4 image: recreated, the same banks, the
 log line says the image's version runs.

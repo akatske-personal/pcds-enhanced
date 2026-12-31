@@ -1,5 +1,6 @@
 # Everything a server keeps (world, settings, backups, the game tables, downloads).
 /run/
+/data/
 # Build output.
 /server/target/
 # Game tables are extracted from each user's own copy of the game, never committed.

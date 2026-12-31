@@ -19,6 +19,15 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
+* **Docker Compose runs PCDS Enhanced.** `compose.yaml` pulled the published PCDS image, so
+  `docker compose up -d` started that server instead of this one. It now builds the image from the
+  checkout it is in.
+
+### Upgrade
+
+With `compose.yaml`: check out the release and run `docker compose up -d --build`. `./data` stays as
+it is. `docker compose pull` no longer brings a new server.
+
 ## [0.9.2-beta.3] - 2026-12-29
 
 ### Magnetaris on Windows and Linux

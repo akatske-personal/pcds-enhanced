@@ -1,5 +1,6 @@
 .git
 run
+data
 server/target
 server/fuzz
 dist
