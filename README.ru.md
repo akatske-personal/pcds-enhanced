@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Контрольные суммы](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
+**Версия в разработке** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Настройки сервера → Радиус автокрафта (×) (1–10). По умолчанию 1×. При 2× радиус автокрафтера и инкубатора T2 составляет 40 м, стартовой платформы T2 — 30 м. Круг в игре не меняется.
+
 Создайте общий мир The Planet Crafter на Windows или Linux. Пока сервер работает, друзья могут подключаться через Steam, даже когда вас нет в игре.
 
 **The Planet Crafter 2.210 · Сборка Steam 27444506 · PCDS 0.9.2-beta.3**

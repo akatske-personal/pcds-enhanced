@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [チェックサム](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
+**開発版** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → サーバー設定 → 自動クラフターの範囲（倍率） (1–10). 初期値は1倍です。2倍にすると自動クラフターと孵化器T2は40 m、発射台T2は30 mまで届きます。ゲーム内の円の大きさは変わりません。
+
 Windows または Linux で The Planet Crafter のワールドを共有できます。サーバーを起動しておけば、あなたがオフラインでもフレンドは Steam から参加できます。
 
 **The Planet Crafter 2.210 · Steam ビルド 27444506 · PCDS 0.9.2-beta.3**

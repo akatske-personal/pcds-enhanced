@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Sağlama toplamları](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
+**Geliştirme sürümü** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Sunucu ayarları → Otomatik üretim menzili (×) (1–10). Varsayılan 1×. 2× seçildiğinde otomatik üretici ve T2 kuluçka makinesi 40 m, T2 fırlatma platformu 30 m uzağa erişir. Oyundaki daire değişmez.
+
 Windows veya Linux üzerinde ortak bir The Planet Crafter dünyası kurun. Sunucu çalıştığı sürece siz çevrimdışıyken bile arkadaşlarınız Steam üzerinden katılabilir.
 
 **The Planet Crafter 2.210 · Steam derlemesi 27444506 · PCDS 0.9.2-beta.3**

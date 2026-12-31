@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [체크섬](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
+**개발 버전** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → 서버 설정 → 자동 제작기 범위 (배율) (1–10). 기본값은 1배입니다. 2배로 설정하면 자동 제작기와 T2 부화기는 40 m, T2 발사대는 30 m까지 도달합니다. 게임에 표시되는 원의 크기는 그대로입니다.
+
 Windows 또는 Linux에서 The Planet Crafter 월드를 공유하세요. 서버가 실행 중이면 내가 오프라인일 때도 친구들이 Steam을 통해 참여할 수 있습니다.
 
 **The Planet Crafter 2.210 · Steam 빌드 27444506 · PCDS 0.9.2-beta.3**

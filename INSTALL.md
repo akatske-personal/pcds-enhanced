@@ -10,6 +10,8 @@ This guide is for Linux. For native Windows x64, see the [Windows start guide](p
 
 **Already running 2.208?** Follow the [upgrade steps](#upgrade-an-existing-2208-service) instead of replacing just the executable.
 
+For Docker Compose, follow the [Enhanced container guide](docs/COMPOSE.md) instead of the host installation below.
+
 ## Play in three steps
 
 1. **Unpack the Linux ZIP on the host.** Use the package containing the setup assistant. Unpack it as your normal server user in a new directory. It is for Linux x86_64; requires glibc 2.35 or later. The matching source archive is for rebuilding. The older public preview still requires glibc 2.39 and does not have the setup assistant.

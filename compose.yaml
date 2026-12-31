@@ -22,10 +22,15 @@ services:
     volumes:
       - ./data:/data
       # Your copy of the game (only read, to extract its tables once per game version).
-      - ${GAME_DIR:-~/.local/share/Steam/steamapps/common/The Planet Crafter}:/game:ro
+      - type: bind
+        source: ${GAME_DIR:-~/.local/share/Steam/steamapps/common/The Planet Crafter}
+        target: /game
+        read_only: true
+        bind:
+          create_host_path: false
     environment:
-      PUID: "1000"   # the owner of ./data on the host (id -u)
-      PGID: "1000"
+      PUID: "${PUID:-1000}"   # owner of ./data on the host (id -u)
+      PGID: "${PGID:-1000}"
     stop_grace_period: 90s
     # Docker's default log driver never rotates; this keeps at most 50 MB (docs/monitoring.md).
     logging:

@@ -1,8 +1,12 @@
 # Docker, Compose and Kubernetes
 
+**PCDS Enhanced for 2.210** · Start with [our Compose installation guide](COMPOSE.md).
+The older version examples and measurements below describe upstream PCDS. Its published
+images and the example Kubernetes image run upstream code. Build this checkout for Enhanced.
+
 How the server runs in a container, how it is updated there (a hot update inside the running
 container, or a new image), what happens when it is stopped or killed, and how to run it hardened
-(read-only root, no root user, a Kubernetes pod). The README's [Docker](../README.md#docker)
+(read-only root, no root user, a Kubernetes pod). The README's [Docker](../README.upstream.md#docker)
 section is the short version. Everything marked "measured" was run for real in Docker 29 (cgroup v2,
 Linux 7) against the images this repository builds and the published 0.6.0 to 0.6.2 ones; what was
 not run is listed at the end.
@@ -132,11 +136,10 @@ when they do not: see "Restarting in place").
 |---|---|---|---|
 | `docker exec C pcds upgrade [vX.Y.Z]`, the admin page's **Update now**, `POST /api/update`, or the rule `update.auto` | stay connected, the world pauses for the flip (measured: 24 ms on a world of 2500 objects on an idle host, up to 0.8 s while the host was busy compiling, 1.0 s on a world of 100000 objects) | the game (the bank), not the front | the hot-updated release, not the image's |
 | `docker exec C pcds upgrade vX.Y.Z --restart` (also `--rollback --restart`) | disconnected; the server restarts in place, about 2 s | game and front, container untouched (same start time, restart count, PID 1) | the release you installed |
-| `docker compose pull && docker compose up -d`, `docker run` of a new tag, `kubectl set image` | disconnected; the container is replaced | the image's program, which goes into `/data/bin` only when newer (next section) | see the rule |
+| `docker compose up -d --build`, `docker run` of a new tag, `kubectl set image` | disconnected; the container is replaced | the image's program, which goes into `/data/bin` only when newer (next section) | see the rule |
 | `docker restart C` | disconnected | nothing installed; the front of the active bank starts | the same banks |
 
-A hot update needs the container to reach `api.github.com` and GitHub's release downloads over
-https (or a mirror: `PCDS_RELEASES`, https only, except `http://127.0.0.1`). The rule `update.auto`
+Enhanced requires a compatible feed configured in `PCDS_RELEASES` for hot updates. The rule `update.auto`
 (`docker exec C pcds rules set update.auto=true`) checks 10 minutes after the start and
 then every `update.checkHours` (default 24), installs a later release and flips to it; it is
 off by default and the server never contacts GitHub on its own with it off. `pcds upgrade --check`

@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Test reports and questions](https://github.com/t8ls/pcds-enhanced/issues/9)
 
+**Development build** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Server settings → Auto-crafter range (×) (1–10). Default 1×. At 2×, auto-crafters and Incubator T2 reach 40 m and launch platform T2 reaches 30 m. The in-game circle stays the same.
+
 A community fork of [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server) for running a shared world that stays available when the person who started it logs off. Our beta targets **The Planet Crafter 2.210** (Steam build **27444506**) and keeps players on the **unmodified Steam client**.
 
 **0.9.2.3 Beta 3 · Magnetaris**

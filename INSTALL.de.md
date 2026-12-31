@@ -1,5 +1,7 @@
 # Linux-Preview installieren · The Planet Crafter 2.210
 
+Für Docker Compose gibt es eine [eigene Installationsanleitung](docs/COMPOSE.md#deutsch). Die folgenden Schritte gelten für die direkte Installation auf Linux.
+
 **0.9.2.3 Beta 3** · Für Magnetaris die Szenendaten neu einlesen. Ältere Tabellen im Format 8 können die zwölf Blitzgebiete noch nicht enthalten.
 
 Vor dem Wechsel die Welt stoppen und sichern. Spieltabellen im Format 8 neu erzeugen lassen. Bei fehlenden Einträgen gelten jetzt `drones.nearestFirst=true` und `drones.keepCargo=true`. Gespeicherte `false` bleiben wirksam. Für das neue Verhalten beide Werte in der bestehenden `rules.json` auf `true` setzen.

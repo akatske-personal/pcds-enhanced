@@ -19,16 +19,18 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
-* **Auto-crafter range (the game's).** `crafting.autoCrafterRange` multiplies the distance
+* **Auto-crafter range.** `crafting.autoCrafterRange` multiplies the distance
   auto-crafters, Incubator T2 and launch platform T2 reach for ingredients.
+  Set it in the Windows launcher's general server options in all 13 languages.
+  Thanks to @akatske-personal for the rule (#28) and the Compose fix (#27).
 * **Docker Compose runs PCDS Enhanced.** `compose.yaml` pulled the published PCDS image, so
   `docker compose up -d` started that server instead of this one. It now builds the image from the
-  checkout it is in.
+  checkout it is in. See the [Compose guide](docs/COMPOSE.md) for setup and updates.
 
 ### Upgrade
 
-Nothing to do: the rule keeps the game's own distance until set. Before a rollback to a server
-without it, reset it (`pcds rules set crafting.autoCrafterRange=null`).
+The default multiplier is 1. Before rolling back, apply 1 in the launcher or run
+`pcds rules set crafting.autoCrafterRange=null` on the updated server.
 
 With `compose.yaml`: check out the release and run `docker compose up -d --build`. `./data` stays as
 it is. `docker compose pull` no longer brings a new server.

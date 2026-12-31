@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Retours de test et questions](https://github.com/t8ls/pcds-enhanced/issues/9)
 
+**Version de développement** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Options du serveur → Portée de fabrication auto (×) (1–10). Par défaut 1×. À 2×, les fabricants automatiques et l’incubateur T2 atteignent 40 m, la plateforme de lancement T2 atteint 30 m. Le cercle en jeu reste inchangé.
+
 PCDS Enhanced est un fork communautaire de [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server). L’idée : retrouver la même partie entre amis sans attendre que la personne qui l’a lancée soit en ligne. Tant que le serveur tourne, chacun peut revenir dans le monde partagé.
 
 **0.9.2.3 Beta 3 · Magnetaris**

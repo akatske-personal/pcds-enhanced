@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Codici di verifica](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
+**Versione di sviluppo** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Impostazioni server → Raggio di creazione auto. (×) (1–10). Valore predefinito 1×. Con 2×, il fabbricatore automatico e l’incubatrice T2 raggiungono 40 m, la piattaforma di lancio T2 30 m. Il cerchio nel gioco resta invariato.
+
 Ospita un mondo condiviso di The Planet Crafter su Windows o Linux. Finché il server è attivo, gli amici possono entrare tramite Steam anche quando sei offline.
 
 **The Planet Crafter 2.210 · Build Steam 27444506 · PCDS 0.9.2-beta.3**

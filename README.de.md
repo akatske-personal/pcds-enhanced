@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Testberichte und Fragen](https://github.com/t8ls/pcds-enhanced/issues/9)
 
+**Entwicklungsstand** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Server-Optionen → Auto-Crafter-Reichweite (×) (1–10). 1× ist der Standard. Bei 2× erreichen Auto-Crafter und Inkubator T2 40 m, die Startrampe T2 30 m. Der Kreis im Spiel bleibt gleich.
+
 Ein Community-Fork von [Planet Crafter Dedicated Server (PCDS)](https://github.com/perara/planet-crafter-dedicated-server) für eine gemeinsame Welt, die erreichbar bleibt, wenn der ursprüngliche Host das Spiel schließt. Die Beta zielt auf **The Planet Crafter 2.210** (Steam-Build **27444506**). Mitspieler nutzen den **unveränderten Steam-Client**.
 
 **0.9.2.3 Beta 3 · Magnetaris**

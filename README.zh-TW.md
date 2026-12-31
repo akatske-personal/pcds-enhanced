@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [檢查碼](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
+**開發版** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → 伺服器設定 → 自動製造機範圍（倍率） (1–10). 預設為 1 倍。設為 2 倍時，自動製造機和 T2 孵化器的範圍為 40 公尺，T2 發射台為 30 公尺。遊戲中的範圍圈大小不變。
+
 在 Windows 或 Linux 上架設 The Planet Crafter 共享世界。只要伺服器持續運作，即使你不在線上，好友也能透過 Steam 加入。
 
 **The Planet Crafter 2.210 · Steam 組建編號 27444506 · PCDS 0.9.2-beta.3**

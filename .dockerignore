@@ -1,6 +1,10 @@
 .git
 run
 data
+.env
+.env.*
+server/data
+**/server.env
 server/target
 server/fuzz
 dist

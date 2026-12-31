@@ -8,6 +8,8 @@
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Sumy kontrolne](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
+**Wersja rozwojowa** · [Docker Compose](docs/COMPOSE.md) · Windows Launcher → Ustawienia serwera → Zasięg autokonstruktora (×) (1–10). Domyślnie 1×. Przy 2× autokonstruktor i inkubator T2 sięgają 40 m, a platforma startowa T2 30 m. Okrąg w grze się nie zmienia.
+
 Uruchom wspólny świat The Planet Crafter w systemie Windows lub Linux. Dopóki serwer działa, znajomi mogą dołączyć przez Steam nawet wtedy, gdy jesteś offline.
 
 **The Planet Crafter 2.210 · Wersja Steam 27444506 · PCDS 0.9.2-beta.3**
