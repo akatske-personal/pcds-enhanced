@@ -64,6 +64,27 @@ Reset before rollback · Vor einem Wechsel auf eine ältere Version zurücksetze
 docker compose exec pcds pcds rules set crafting.autoCrafterRange=null
 ```
 
+## Docker Desktop · PowerShell backup / Sicherung
+
+Windows tar may fail on the Linux Steam symlink. From the project folder run this
+instead, before updating. Keep the resulting archive private and outside the checkout.
+The temporary helper reads the stopped server's data and compares it with the archive.
+
+Windows tar kann am Linux-Symlink von Steam scheitern. Führe in diesem Fall vor
+dem Update im Projektordner die folgenden Befehle aus. Der Hilfscontainer liest
+die gestoppten Serverdaten und vergleicht sie mit dem Archiv. Bewahre die Sicherung
+vertraulich außerhalb des Projekts auf.
+
+```powershell
+$image = docker compose images -q pcds | Select-Object -First 1
+if (!$image) { throw 'Missing Compose image' }
+docker compose stop
+if ($LASTEXITCODE) { throw 'Stop failed' }
+$backup = (New-Item -ItemType Directory -Path ("../pcds-backup-" + (Get-Date -Format yyyyMMdd-HHmmss))).FullName
+docker run --rm --network none --read-only --entrypoint sh --mount "type=bind,src=$PWD/data,dst=/data,readonly" --mount "type=bind,src=$backup,dst=/backup" $image -c 'set -e; cd /; tar -cf /backup/data.tar data; tar --compare -f /backup/data.tar'
+if ($LASTEXITCODE) { throw 'Backup verification failed' }
+```
+
 ## Update
 
 Stop the server and back up the entire data directory outside the checkout. Keep the same checkout and data path. Rebuild after updating the source. Players reconnect. This example upgrades a Git checkout to Beta 4. With a ZIP, extract into a fresh folder and copy the data folder and .env from the stopped installation before starting.
