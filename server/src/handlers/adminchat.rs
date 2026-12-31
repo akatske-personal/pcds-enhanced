@@ -61,7 +61,7 @@ fn execute(game: &mut Game, args: &[String], prefix: &str) -> Result<String, Str
             let (key, value) = assignment.split_once('=').ok_or_else(|| "use rule SECTION.RULE=VALUE".to_string())?;
             let key = key.trim();
             // Chat administrators control the game, not host programs, secrets or admin membership.
-            let allowed = ["meteo", "gauges", "speed", "death", "loot", "limits", "world", "drones", "rockets", "save", "update"];
+            let allowed = ["meteo", "gauges", "speed", "death", "loot", "limits", "world", "drones", "rockets", "crafting", "save", "update"];
             let section = key.split_once('.').map(|(s, _)| s);
             if !section.is_some_and(|s| allowed.contains(&s)) || key == "world.dlcPlanets" || key.starts_with("world.dlcPlanets.") {
                 return Err("that setting is managed only through the dashboard or server console".into());

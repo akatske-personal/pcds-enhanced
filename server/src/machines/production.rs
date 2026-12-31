@@ -302,7 +302,7 @@ fn try_to_craft(game: &mut Game, wo: i32) {
     if !has_energy(game, wo) {
         return;
     }
-    let range = game.ext.machines.list[&wo].autocrafter.as_ref().unwrap().range;
+    let range = game.ext.machines.list[&wo].autocrafter.as_ref().unwrap().range * game.rules.crafting.auto_crafter_range;
     if matches!(game.data.groups[game.wos[&wo].group].id.as_str(), "LaunchPlatform2" | "ReactivableLaunchPlatform2") {
         try_to_craft_launch_rocket(game, wo, range);
         return;
@@ -878,6 +878,38 @@ mod tests {
         let inv = game.wos[&crafter].linked_inventory;
         assert_eq!(game.inventories[&inv].items.iter().map(|i| game.wos[i].group).collect::<Vec<_>>(), vec![target]);
         assert!(game.inventories[&chest_inv].items.is_empty());
+    }
+
+    /// crafting.autoCrafterRange: the game's 20 m, times the rule.
+    #[test]
+    fn autocrafters_reach_as_far_as_the_rule_says() {
+        let Some(mut game) = game() else { return };
+        let crafter = build(&mut game, "AutoCrafter1", [0.0, 5.0, 0.0]);
+        game.ext.machines.energy.insert(crafter, true);
+        let target = game.data.group("Rod-iridium").unwrap();
+        game.wos.get_mut(&crafter).unwrap().linked_groups = Some(vec![target]);
+        let made = game.wos[&crafter].linked_inventory;
+        let chests = [35.0, 45.0].map(|x| {
+            let chest = build(&mut game, "Container1", [x, 5.0, 0.0]);
+            let inventory = game.wos[&chest].linked_inventory;
+            for g in game.data.groups[target].recipe.clone() {
+                game.add_new_item(g, inventory, 0);
+            }
+            inventory
+        });
+        let run = |game: &mut Game| {
+            for _ in 0..4 {
+                game.time += 10.0;
+                crate::machines::tick(game);
+            }
+        };
+        run(&mut game);
+        assert!(game.inventories[&made].items.is_empty(), "35 m is out of the game's reach");
+        game.rules.crafting.auto_crafter_range = 2.0;
+        run(&mut game);
+        assert_eq!(game.inventories[&made].items.len(), 1);
+        assert!(game.inventories[&chests[0]].items.is_empty());
+        assert!(!game.inventories[&chests[1]].items.is_empty(), "45 m is out of 40 m");
     }
 
     #[test]
