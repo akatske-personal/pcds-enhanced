@@ -23,6 +23,8 @@
   "game": "Folder gry Steam",
   "data": "Zapisy i dane",
   "auto": "Autozapis (min)",
+  "craftRange": "Zasięg autokonstruktora (×)",
+  "craftHelp": "Domyślnie 1×. Przy 2× autokonstruktor i inkubator T2 sięgają 40 m, a platforma startowa T2 30 m. Okrąg w grze się nie zmienia.",
   "autoHelp": "Przy 0 zapis następuje ręcznie lub przy wyłączeniu. Pauza wstrzymuje produkcję. Serwer pozostaje dostępny.",
   "limit": "Limit graczy",
   "keep": "Zachowane kopie (0 wyłącza)",

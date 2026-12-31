@@ -11,6 +11,12 @@ Für die neuen Vorgaben in einer vorhandenen rules.json im Abschnitt
 "drones" die Werte "nearestFirst" und "keepCargo" auf true setzen.
 "avoidObstacles" bleibt optional und braucht eine Kollisionskarte.
 
+Auto-Crafter-Reichweite unter Server-Optionen
+Bei gestopptem Server Faktor 1 bis 10 einstellen und Übernehmen wählen.
+Die Änderung gilt ab dem nächsten Start für alle Welten im Datenordner.
+2× ergibt 40 m für Auto-Crafter und Inkubator T2, 30 m für die Startrampe T2.
+Der Kreis im Spiel bleibt gleich. Vor dem Wechsel zu älteren Servern auf 1 zurücksetzen.
+
 Alle 13 Sprachen von The Planet Crafter 2.210
 Englisch, Deutsch, Französisch, Spanisch, brasilianisches Portugiesisch, Polnisch, Russisch, Italienisch, Türkisch, Japanisch, Koreanisch, vereinfachtes Chinesisch und traditionelles Chinesisch.
 Lege eigene UTF-8-JSON-Dateien im Ordner Languages ab und öffne die Sprachliste erneut. Fehlende Texte erscheinen auf Englisch. Serverprotokolle und Windows-Dialoge behalten ihre eigene Sprache.

@@ -17,6 +17,7 @@ sealed partial class Launcher {
   var handle=ui.Handle;
   tabs.SelectedIndex=1;
   ui.autosave.Value=123;
+  ui.craftRange.Value=2.5m;
   ui.game.Text="unsaved game path";
   ui.log.Text="history";
   ui.code.Text="123456";
@@ -34,6 +35,7 @@ sealed partial class Launcher {
     Assert(Current==lang && ReadLanguage()==lang && ui.start.Text==T("start") && tabs.TabPages[1].Text==T("options"),"live captions "+lang);
     Assert(ui.Handle==handle && tabs.SelectedIndex==1 && ui.advanced.Checked && ui.autosave.Value==123 && ui.game.Text=="unsaved game path","live edits");
     Assert(ui.log.Text=="history" && ui.code.Text=="123456" && ui.SelectedRelative()==world && ui.selectedWorld.Text.Contains(world),"live session");
+    Assert(ui.craftRange.Value==2.5m && Descendants(ui).Any(x=>x.Text==T("craftRange")),"range "+lang);
     if(lang=="nl")Assert(ui.start.Text=="Starten" && ui.stop.Text=="Save and stop","late pack");
    }
   }finally{File.Delete(file);ui.RefreshLanguages();}
@@ -99,6 +101,27 @@ sealed partial class Launcher {
    Assert(Current=="en"&&Packs.Count==14&&!Packs.ContainsKey("broken"),"language discovery");
    Current="sv";Assert(T("start")=="Starta"&&T("stop")=="Save and stop","fallback");
    Current="en";
+   string options=Path.Combine(Root,"range"),rules=Path.Combine(options,"rules.json");
+   Directory.CreateDirectory(options);
+   using(var ui=new Launcher(Path.Combine(Root,"game"),options)){
+    ui.ShowInTaskbar=false;ui.Opacity=0;ui.Show();
+    ui.Controls.OfType<TabControl>().Single().SelectedIndex=1;Application.DoEvents();
+    Assert(!ui.advanced.Checked && ui.craftRange.Visible && ui.craftRange.Value==1m,"general default");
+    ui.applyOptions.PerformClick();
+    Assert(!ReadObject(File.ReadAllText(rules)).ContainsKey("crafting"),"legacy default");
+    File.WriteAllText(rules,"{\"crafting\":{\"autoCrafterRange\":1.375},\"rockets\":{\"serverFlight\":true}}");
+    ui.reloadOptions.PerformClick();
+    Assert(ui.craftRange.Value==1.375m,"fraction");
+    ui.craftRange.Value=2.5m;ui.applyOptions.PerformClick();ui.reloadOptions.PerformClick();
+    Assert(ui.craftRange.Value==2.5m && Boolean(Group(ReadObject(File.ReadAllText(rules)),"rockets",false),"serverFlight",false),"persist");
+    ui.craftRange.Value=1;ui.applyOptions.PerformClick();
+    Assert(!ReadObject(File.ReadAllText(rules)).ContainsKey("crafting"),"rollback");
+    foreach(string bad in new[]{"0.9","11","true","null","\"2\""}){
+     File.WriteAllText(rules,"{\"crafting\":{\"autoCrafterRange\":"+bad+"}}");
+     ui.reloadOptions.PerformClick();Assert(!ui.settingsReadable && !ui.applyOptions.Enabled,"reject "+bad);
+    }
+    Console.WriteLine("General auto-crafter range OK");
+   }
    string folder=Path.Combine(Root,"server"),local=Path.Combine(Root,"client");
    Directory.CreateDirectory(folder);Directory.CreateDirectory(local);
    string w=Path.Combine(folder,"world.json"),l=Path.Combine(local,"Survival-Test.json");

@@ -23,6 +23,8 @@
   "game": "Steam-Spielordner",
   "data": "Spielstände und Daten",
   "auto": "Automatisch speichern (Minuten)",
+  "craftRange": "Auto-Crafter-Reichweite (×)",
+  "craftHelp": "1× ist der Standard. Bei 2× erreichen Auto-Crafter und Inkubator T2 40 m, die Startrampe T2 30 m. Der Kreis im Spiel bleibt gleich.",
   "autoHelp": "0 speichert nur manuell oder beim Stoppen. In der Pause ruht die Produktion. Der Server bleibt erreichbar.",
   "limit": "Spielerlimit",
   "keep": "Backups behalten (0 = keine)",

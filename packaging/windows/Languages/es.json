@@ -23,6 +23,8 @@
   "game": "Carpeta del juego",
   "data": "Partidas y datos",
   "auto": "Autoguardado (min)",
+  "craftRange": "Alcance de fabricación auto. (×)",
+  "craftHelp": "Valor inicial 1×. Con 2×, el fabricante automático y la incubadora T2 alcanzan 40 m y la plataforma de lanzamiento T2, 30 m. El círculo del juego no cambia.",
   "autoHelp": "Con 0 solo se guarda a mano o al detener el servidor. La pausa detiene la producción y el servidor sigue accesible.",
   "limit": "Límite de jugadores",
   "keep": "Copias a guardar (0 desactiva)",

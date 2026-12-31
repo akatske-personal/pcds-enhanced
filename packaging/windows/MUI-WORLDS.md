@@ -2,6 +2,14 @@
 
 The package includes the 0.9.2.3 Beta 3 server for Steam build 27444506 (2.210). Keep an independent backup of any world you value. Test with disposable copies before using the transfer tools. In a local test with two saved players, the game reset the host ID to zero. The server then reassigned the host role. Use disposable copies for round trips. Steam Cloud and live co-op remain unverified.
 
+## Auto-crafter range
+
+Stop the server, choose **Server settings → Auto-crafter range** (1–10) and apply.
+The multiplier covers all worlds in the selected data folder on the next start.
+At 2×, auto-crafters and Incubator T2 reach 40 m and launch platform T2 reaches 30 m.
+The client circle keeps its original size. Apply 1× before going back to an older server
+to remove `crafting.autoCrafterRange` from the saved rules.
+
 ## First start
 
 Open PCDS-Launcher.exe in a writable directory. The public Windows ZIP uses %LOCALAPPDATA%\PCDS-Enhanced\2.210 by default. If you add portable.flag, the initial data folder is Data beside the launcher. Keep it separate from Steam and from local game saves. The launcher supports one active world per server. The game path and data folder must be reselected after exiting if you use other paths. The original Windows prerequisites still apply.

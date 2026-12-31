@@ -23,6 +23,8 @@
   "game": "Cartella gioco Steam",
   "data": "Salvataggi e dati",
   "auto": "Salvataggio automatico (minuti)",
+  "craftRange": "Raggio di creazione auto. (×)",
+  "craftHelp": "Valore predefinito 1×. Con 2×, il fabbricatore automatico e l’incubatrice T2 raggiungono 40 m, la piattaforma di lancio T2 30 m. Il cerchio nel gioco resta invariato.",
   "autoHelp": "Con 0 si salva a mano o all’arresto. La pausa sospende la produzione e il server resta accessibile.",
   "limit": "Limite giocatori",
   "keep": "Backup da tenere (0 per disattivare)",
