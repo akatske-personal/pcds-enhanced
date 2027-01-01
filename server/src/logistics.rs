@@ -190,6 +190,28 @@ pub struct Logistics {
 mod control;
 pub use control::{ControlStatus, control_status, restore_controls, set_paused, text_changed};
 
+/// The stock logistics window receives only a total and two task counters.
+/// Report the actual groups separately without changing that wire format.
+pub fn planet_fleet(game: &Game) -> String {
+    let planet = game.planet_hash();
+    let l = &game.ext.logistics;
+    let mut flying = [0usize; 3];
+    let mut docked = [0usize; 3];
+    let tier = |id: &i32| match game.data.groups[game.wos.get(id)?.group].id.as_str() {
+        "Drone1" => Some(0), "Drone2" => Some(1), "Drone3" => Some(2), _ => None,
+    };
+    for id in &l.fleet {
+        if planet_of(game, *id) == planet && let Some(i) = tier(id) { flying[i] += 1; }
+    }
+    for (_, st) in l.stations.iter().filter(|(_, s)| s.planet == planet) {
+        if let Some(inv) = game.inventories.get(&st.inventory) {
+            for i in inv.items.iter().filter_map(tier) { docked[i] += 1; }
+        }
+    }
+    format!("Drones on this planet (flying/docked): T1 {}/{}, T2 {}/{}, T3 {}/{}.",
+        flying[0], docked[0], flying[1], docked[1], flying[2], docked[2])
+}
+
 // ---- small lookups ------------------------------------------------------------------------
 
 fn tick_seconds(game: &Game) -> f32 {
@@ -463,8 +485,10 @@ pub fn rpc(game: &mut Game, client: u64, object: u64, behaviour: u16, name: &str
     let me = Target::Only(client);
     match name {
         "LogisticManager.SetPausedServerRpc" => {
-            let identity = game.clients.get(&client).filter(|c| c.ready.is_some()).and_then(|c| c.verified_steam_id);
-            if game.access.is_operator(identity) && game.net.find_class(MANAGER) == Some((object, behaviour)) {
+            // The in-game checkbox is shared by all players on all planets.
+            if game.clients.get(&client).is_some_and(|c| c.ready.is_some())
+                && game.net.find_class(MANAGER) == Some((object, behaviour))
+            {
                 set_paused(game, a.b(0));
             }
         }
@@ -891,7 +915,9 @@ struct Candidates {
 
 impl Candidates {
     fn new(game: &Game, list: Vec<(Option<i32>, i32)>) -> Candidates {
-        let taken = list.iter().map(|(_, wo)| game.ext.logistics.all_tasks.contains_key(wo)).collect();
+        let taken = list.iter().map(|(_, wo)| game.ext.logistics.all_tasks.get(wo).is_some_and(|uid| {
+            !game.rules.drones.nearest_first || game.ext.logistics.tasks[uid].state != State::NotAttributed
+        })).collect();
         let mut c = Candidates { list, taken, first: 0 };
         c.skip_taken();
         c
@@ -913,7 +939,28 @@ impl Candidates {
             let (supply, wo) = self.list[i];
             if !self.taken[i] && supply != Some(demand) {
                 self.taken[i] = true;
-                if create_task(game, supply, demand, wo, spawned).is_some() {
+                // A waiting job can predate a priority change or a newly freed slot.
+                // Preserve active flights and the original order of equal priorities.
+                let assigned = if let Some(&uid) = game.ext.logistics.all_tasks.get(&wo) {
+                    let t = &game.ext.logistics.tasks[&uid];
+                    let old = t.demand;
+                    if game.rules.drones.nearest_first && t.state == State::NotAttributed
+                        && t.supply == supply && t.spawned == spawned
+                        && game.inventories.get(&old).is_some_and(|inv| inv.logistic.priority < game.inventories[&demand].logistic.priority)
+                        && let Some(dest) = entity_wo(game, demand)
+                    {
+                        let l = &mut game.ext.logistics;
+                        if let Some(e) = l.entities.get_mut(&old) { e.waiting = (e.waiting - 1).max(0); }
+                        l.entities.entry(demand).or_default().waiting += 1;
+                        let job = l.tasks.get_mut(&uid).unwrap();
+                        job.demand = demand;
+                        job.demand_wo = dest;
+                        true
+                    } else { false }
+                } else {
+                    create_task(game, supply, demand, wo, spawned).is_some()
+                };
+                if assigned {
                     available -= 1;
                     if available == 0 {
                         break;
@@ -1048,7 +1095,7 @@ fn set_logistic_tasks(game: &mut Game) {
                 Entry::Occupied(o) => o.into_mut(),
                 Entry::Vacant(v) => {
                     // A task for it already: create_task refuses it, so its checks can wait.
-                    let list = pickables.get(&g).into_iter().flatten().copied().filter(|wo| !game.ext.logistics.all_tasks.contains_key(wo)).filter(|wo| game.wos.get(wo).is_some_and(|w| w.net.is_some() && motion::length_sq(w.position) >= 1e-10 && can_grab(game, w) && w.planet_hash() == planet)).map(|wo| (None, wo)).collect();
+                    let list = pickables.get(&g).into_iter().flatten().copied().filter(|wo| game.wos.get(wo).is_some_and(|w| w.net.is_some() && motion::length_sq(w.position) >= 1e-10 && can_grab(game, w) && w.planet_hash() == planet)).map(|wo| (None, wo)).collect();
                     v.insert(Candidates::new(game, list))
                 }
             };

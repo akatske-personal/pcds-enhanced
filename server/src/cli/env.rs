@@ -66,6 +66,8 @@ impl Ctx {
         crate::config::check_env(crate::env)?;
         let listen = crate::env("PCDS_LISTEN").unwrap_or_else(|| "0.0.0.0:7777".into());
         let admin = crate::env("PCDS_ADMIN").unwrap_or_else(|| "127.0.0.1:7782".into());
+        // A container's first start can opt out before SteamCMD runs. Later starts keep server.env.
+        let steam = if self.container && crate::env("PCDS_STEAM").as_deref() == Some("off") { "off" } else { "on" };
         let token = super::token()?;
         let text = format!(
             "# Planet Crafter dedicated server settings. Apply with: pcds restart
@@ -74,7 +76,7 @@ impl Ctx {
 PCDS_LISTEN={listen}
 # Invite codes through Steam (an anonymous Steam game server; needs steamclient.so,
 # see README); \"off\" disables.
-PCDS_STEAM=on
+PCDS_STEAM={steam}
 # A game server login token (https://steamcommunity.com/dev/managegameservers, app {APP_ID})
 # keeps the invite code the same across restarts; without one it changes at every start.
 PCDS_STEAM_TOKEN=

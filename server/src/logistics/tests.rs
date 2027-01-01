@@ -117,6 +117,25 @@ fn drone_control_finishes_cargo_docks_persists_and_resumes() {
 }
 
 #[test]
+fn station_checkbox_recalls_and_releases_drones_without_operators() {
+    let Some((mut g, drone, station, supply, demand, mut tick)) = drone_control_loaded() else { return };
+    let rpc = "LogisticManager.SetPausedServerRpc";
+    if g.net.spec.hash(rpc).is_none() { assert_ne!(g.net_data.game_version, "2.210"); return; }
+    g.access.lists.operators.clear();
+    g.clients.get_mut(&1).unwrap().verified_steam_id = None;
+    let waiting = items(&g, supply);
+    crate::testkit::send_scene(&mut g, 1, rpc, &[json!(true)]);
+    for _ in 0..1200 { tick += 1; frame(&mut g, tick); }
+    assert!(g.ext.logistics.paused && items(&g, station).contains(&drone));
+    assert_eq!(items(&g, supply), waiting);
+    assert_eq!(group_items(&g, demand, "Iron"), 1);
+    crate::testkit::send_scene(&mut g, 1, rpc, &[json!(false)]);
+    for _ in 0..2400 { tick += 1; frame(&mut g, tick); }
+    assert!(!g.ext.logistics.paused);
+    assert_eq!(group_items(&g, demand, "Iron"), 3);
+}
+
+#[test]
 fn drone_control_waits_for_full_station_without_losing_the_drone() {
     let Some((mut g, drone, station, _supply, demand, mut tick)) = drone_control_loaded() else { return };
     g.inventories.get_mut(&station).unwrap().size = 1;
@@ -2014,4 +2033,66 @@ fn every_player_gets_the_drones_for_their_map_once_the_rocket_is_launched() {
     assert_eq!(hidden(&g), vec![2]);
     let id = net(&g);
     assert_eq!(drone_messages(&mut g, 2, id).2, 1, "taken away once");
+}
+
+#[test]
+fn recall_redirects_empty_pickups_and_keeps_the_item_reserved_once() {
+    for sign in [false, true] {
+        let Some(mut g) = crate::game::test_game(crate::game::tests::save()) else { return };
+        crate::game::tests::join(&mut g, 1, "Pilot");
+        let st = build(&mut g, "DroneStation1", [2.0, 2.0, 10.0]);
+        let (d, _, uid) = dispatch_scenario(&mut g);
+        control::remember_station(&mut g, d, st);
+        set_task(&mut g, d, Some(uid));
+        let job = g.ext.logistics.tasks[&uid].clone();
+        let waiting = g.ext.logistics.entities[&job.demand].waiting;
+        if sign { station_sign(&mut g, st, "Recall T1"); } else { set_paused(&mut g, true); }
+        assert_eq!(drone_task(&g, d), None);
+        assert_eq!(g.ext.logistics.drones[&d].station, Some(st));
+        assert_eq!(task_state(&g, uid), Some(State::NotAttributed));
+        assert_eq!(g.ext.logistics.entities[&job.demand].waiting, waiting);
+        assert!(items(&g, job.supply.unwrap()).contains(&job.wo));
+    }
+}
+
+#[test]
+fn higher_priority_can_claim_a_queued_item_but_never_a_flight() {
+    for active in [false, true] {
+        let Some(mut g) = game() else { return };
+        g.rules.drones.nearest_first = true;
+        let (drone, _, uid) = dispatch_scenario(&mut g);
+        let job = g.ext.logistics.tasks[&uid].clone();
+        let source = job.supply.unwrap();
+        let high = build(&mut g, "Container1", [90.0, 2.0, 10.0]);
+        let high = g.wos[&high].linked_inventory;
+        g.inventories.get_mut(&source).unwrap().logistic.supply = vec![job.group];
+        set_dirty(&mut g, source);
+        let l = &mut g.inventories.get_mut(&high).unwrap().logistic;
+        l.demand = vec![job.group];
+        l.priority = 5;
+        set_dirty(&mut g, high);
+        if active { set_task(&mut g, drone, Some(uid)); }
+        for _ in 0..2 { set_logistic_tasks(&mut g); }
+        let l = &g.ext.logistics;
+        assert_eq!(l.tasks[&uid].demand, if active { job.demand } else { high });
+        assert_eq!(l.entities[&high].waiting, i32::from(!active));
+        assert_eq!(l.entities[&job.demand].waiting, if active { 2 } else { 1 });
+    }
+}
+
+#[test]
+fn planet_fleet_reports_real_tiers_privately_without_admin_rights() {
+    let Some((mut g, _)) = crate::testkit::world() else { return };
+    let st = build(&mut g, "DroneStation1", [2.0, 2.0, 10.0]);
+    let inv = g.wos[&st].linked_inventory;
+    add(&mut g, "Drone3", inv);
+    add(&mut g, "Drone1", inv);
+    let d = release_one_drone(&mut g, st).unwrap();
+    add_to_fleet(&mut g, d, false);
+    g.net.out.clear();
+    drone_control_chat(&mut g, "!pcds drones");
+    let replies = crate::testkit::sent(&g, "ChatHandler.ReceiveChatMessageClientRpc");
+    assert_eq!(replies.len(), 1);
+    assert_eq!(replies[0].to, Target::Only(1));
+    assert!(replies[0].args[1].as_str().unwrap().contains("T1 0/1, T2 0/0, T3 1/0"));
 }

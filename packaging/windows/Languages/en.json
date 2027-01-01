@@ -23,6 +23,8 @@
   "game": "Steam game folder",
   "data": "Saves and data",
   "auto": "Autosave (minutes)",
+  "craftRange": "Auto-crafter range (×)",
+  "craftHelp": "Default 1×. At 2×, auto-crafters and Incubator T2 reach 40 m and launch platform T2 reaches 30 m. The in-game circle stays the same.",
   "autoHelp": "0 saves only manually or on stop. Pausing stops production while the server stays online.",
   "limit": "Player limit",
   "keep": "Backups to keep (0 disables)",

@@ -23,6 +23,8 @@
   "game": "Steam oyun klasörü",
   "data": "Kayıtlar ve veriler",
   "auto": "Otomatik kayıt (dakika)",
+  "craftRange": "Otomatik üretim menzili (×)",
+  "craftHelp": "Varsayılan 1×. 2× seçildiğinde otomatik üretici ve T2 kuluçka makinesi 40 m, T2 fırlatma platformu 30 m uzağa erişir. Oyundaki daire değişmez.",
   "autoHelp": "0 seçilirse yalnızca elle veya durdururken kaydedilir. Duraklatınca üretim durur ve sunucu erişilebilir kalır.",
   "limit": "Oyuncu sınırı",
   "keep": "Tutulacak yedek sayısı (0 kapatır)",

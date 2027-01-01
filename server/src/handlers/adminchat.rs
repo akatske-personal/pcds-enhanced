@@ -8,6 +8,11 @@ use crate::net::Target;
 pub(super) fn handle(game: &mut Game, client: u64, text: &str) -> bool {
     let prefix = game.rules.chat.command_prefix.as_deref().filter(|p| !p.is_empty()).unwrap_or("!");
     let Some((name, args)) = crate::chathooks::command(Some(prefix), text) else { return false };
+    if name.eq_ignore_ascii_case("pcds") && args.len() == 1 && args[0].eq_ignore_ascii_case("drones") {
+        let reply = crate::logistics::planet_fleet(game);
+        game.net.rpc_scene(Target::Only(client), "ChatHandler.ReceiveChatMessageClientRpc", &[json!(0), json!(reply)]);
+        return true;
+    }
     if !name.eq_ignore_ascii_case("admin") { return false; }
     let prefix = prefix.to_string();
     let identity = game.clients.get(&client).filter(|c| c.ready.is_some()).and_then(|c| c.verified_steam_id);
@@ -140,7 +145,7 @@ mod tests {
     }
 
     #[test]
-    fn logistics_pause_rpc_respects_operators_and_round_trips() {
+    fn logistics_pause_rpc_allows_players_and_round_trips() {
         use crate::testkit::{reload, send_scene, var};
         let Some(mut g) = world() else { return };
         let rpc = "LogisticManager.SetPausedServerRpc";
@@ -151,29 +156,26 @@ mod tests {
             assert_eq!(crate::logistics::control_status(g).paused, paused);
             assert_eq!(g.save.world["logisticsPaused"].as_bool().unwrap_or(false), paused);
         };
+        g.access.lists.operators.clear();
         send_scene(&mut g, 2, rpc, &[json!(true)]);
-        check(&g, false);
-        send_scene(&mut g, 1, rpc, &[json!(true)]);
         check(&g, true);
         let mut back = reload(&mut g);
         join(&mut back, 7, "Late");
         check(&back, true);
-        send_scene(&mut g, 2, rpc, &[json!(false)]);
+        send_scene(&mut back, 7, rpc, &[json!(false)]);
+        check(&back, false);
         check(&g, true);
         send_scene(&mut g, 1, rpc, &[json!(false)]);
         check(&g, false);
-        say(&mut g, "!admin drones stop");
-        check(&g, true);
-        g.access.lists.operators.clear();
-        send_scene(&mut g, 1, rpc, &[json!(false)]);
-        check(&g, true);
+        assert!(say(&mut g, "!admin drones stop").contains("Only server admins"));
+        check(&g, false);
     }
 
     #[test]
     fn drone_control_checks_verified_operator_and_revocation() {
         let Some(mut g) = world() else { return };
         crate::testkit::send_scene(&mut g, 2, "ChatHandler.SendChatMessageServerRpc", &[json!("!admin drones stop")]);
-        assert_ne!(g.save.world["logisticsPaused"], true, "an ordinary player cannot stop drones");
+        assert_ne!(g.save.world["logisticsPaused"], true, "admin chat remains restricted");
         assert!(say(&mut g, "!admin drones stop").contains("Stopped"));
         assert_eq!(g.save.world["logisticsPaused"], true);
         g.access.lists.operators.clear();

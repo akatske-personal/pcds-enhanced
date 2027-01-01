@@ -20,7 +20,7 @@ using System.Web.Script.Serialization;
 [assembly: System.Reflection.AssemblyInformationalVersion(Program.LauncherVersion)]
 
 static class Program {
- const string Release = "0.9.2", Beta = "3";
+ const string Release = "0.9.2", Beta = "5";
  internal const string BuildVersion = Release + "." + Beta;
  internal const string LauncherVersion = BuildVersion + " Beta " + Beta;
  [STAThread] static int Main(string[] args) {
@@ -51,6 +51,7 @@ sealed partial class Launcher : Form {
  readonly CheckBox[] dlcs=Array.ConvertAll(new[]{"Humble","Toxicity","Magnetaris"},s=>new CheckBox{Text=s,AutoSize=true});
  readonly NumericUpDown autosave=new NumericUpDown{Minimum=0,Maximum=1440,Width=86}, backups=new NumericUpDown{Minimum=0,Maximum=10000,Width=86}, backupEvery=new NumericUpDown{Minimum=0,Maximum=525600,Width=86}, maxPlayers=new NumericUpDown{Minimum=1,Maximum=100,Width=86};
  TableLayoutPanel editable; string loadedFolder,rulesSource,prefsSource,activeWorld; bool settingsReadable;
+ readonly NumericUpDown craftRange=new NumericUpDown{Minimum=1,Maximum=10,Value=1,Increment=0.1m,DecimalPlaces=2,Width=86};
  FileStream worldSession;
  Process server; string token; int port; bool busy, stopping; int generation;
  public Launcher() : this(null,null) {}
@@ -103,6 +104,8 @@ sealed partial class Launcher : Form {
   editable.Controls.Add(steam); editable.Controls.Add(pause);
   editable.Controls.Add(Field("auto",autosave));
   editable.Controls.Add(Bind(new Label {AutoSize=true,MaximumSize=new Size(690,0)},"autoHelp"));
+  editable.Controls.Add(Field("craftRange",craftRange));
+  editable.Controls.Add(Bind(new Label{AutoSize=true,MaximumSize=new Size(690,0)},"craftHelp"));
   editable.Controls.Add(advanced);
   var more=new TableLayoutPanel{AutoSize=true,Dock=DockStyle.Fill,ColumnCount=1,Visible=false};
   more.Controls.Add(Field("limit",maxPlayers)); more.Controls.Add(Field("keep",backups)); more.Controls.Add(Field("interval",backupEvery));
@@ -333,6 +336,13 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
    backups.Value=Number(sv,"backupsKept",24,backups);
    backupEvery.Value=Number(sv,"backupMinutes",60,backupEvery);
    maxPlayers.Value=Number(lim,"maxPlayers",16,maxPlayers);
+   object factor=Value(Group(rules,"crafting",false),"autoCrafterRange",1);
+   if(!(factor is int || factor is decimal || factor is double) ||
+      Convert.ToDouble(factor)<1 || Convert.ToDouble(factor)>10)
+    throw new InvalidDataException(T("number")+"crafting.autoCrafterRange");
+   decimal multiplier=Convert.ToDecimal(factor);
+   craftRange.DecimalPlaces=Math.Max(2,(decimal.GetBits(multiplier)[3]>>16)&255);
+   craftRange.Value=multiplier;
    var raw=Value(w,"dlcPlanets",new object[0]) as object[];
    if(raw==null || raw.Any(x=>!(x is string)))throw new InvalidDataException(T("list"));
    for(int i=0;i<dlcs.Length;i++) dlcs[i].Checked=raw.Contains(DlcNames[i]);
@@ -366,6 +376,11 @@ static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLe
     w["dlcPlanets"]=prior.Where(x=>!DlcNames.Contains((string)x)).Concat(DlcNames.Where((x,i)=>dlcs[i].Checked)).ToArray();
     s["autosaveMinutes"]=(int)autosave.Value;s["backupsKept"]=(int)backups.Value;s["backupMinutes"]=(int)backupEvery.Value;
     l["maxPlayers"]=(int)maxPlayers.Value;
+    var crafting=Group(r,"crafting",craftRange.Value!=1m);
+    if(craftRange.Value==1m){
+     crafting.Remove("autoCrafterRange");
+     if(crafting.Count==0)r.Remove("crafting");
+    }else crafting["autoCrafterRange"]=craftRange.Value;
     var pref=ReadObject(prefsSource); pref["steam"]=steam.Checked; pref["world"]=SelectedRelative();
     AtomicConfig(path,rulesSource,r);
     rulesSource=ExistingText(path);

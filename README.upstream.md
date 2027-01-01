@@ -241,7 +241,8 @@ of 10 s would kill it during the save); Compose has `stop_grace_period: 90s`. `P
 a world, the newest save in `data/worlds/` runs, or a new world is made (the arguments of the
 container, for example `docker run ... IMAGE --planet Selenea` or Compose's `command: ["--planet",
 "Selenea"]`, choose its options). [compose.yaml](compose.yaml) does the same with
-`docker compose up -d`.
+`docker compose up -d`, on an image it builds from this checkout: the published image above is a
+PCDS release, not PCDS Enhanced.
 
 ### Updating in Docker
 
@@ -249,7 +250,7 @@ Two ways, and they differ in what players notice:
 
 ```bash
 docker exec pcds pcds upgrade          # a hot update inside the running container: players stay connected
-docker compose pull && docker compose up -d   # a new image: the container is replaced, every player disconnects
+docker compose up -d --build           # a new image, built from the new release you checked out: the container is replaced, every player disconnects
 ```
 
 - **Hot update.** `pcds upgrade` (also the admin page's **Update now**, or the rule `update.auto`

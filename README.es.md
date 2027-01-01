@@ -1,18 +1,22 @@
 # The Planet Crafter · Servidor dedicado – PCDS Enhanced
 
-[![PCDS Enhanced 0.9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 0.9.2.5 Beta 5](packaging/windows/launcher-beta5.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[PCDS Enhanced 0.9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.3)** · [Sitio web](https://t8ls.github.io/pcds-enhanced/es/) · [Última versión](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Informar de un problema](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 0.9.2.5 Beta 5](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.5)** · [Sitio web](https://t8ls.github.io/pcds-enhanced/es/) · [Última versión](https://github.com/t8ls/pcds-enhanced/releases/latest) · [Informar de un problema](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [Sumas de verificación](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
+**0.9.2.5 Beta 5** · Cualquier jugador puede llamar a los drones de todos los planetas desde una estación. `!pcds drones` muestra las cantidades por nivel. Las solicitudes prioritarias pueden recibir tareas sin asignar. Vuelve a abrir la lista de teletransportadores para ver el nuevo orden.
+
+[Docker Compose](docs/COMPOSE.md) · Windows Launcher → Opciones del servidor → Alcance de fabricación auto. (×) (1–10). Valor inicial 1×. Con 2×, el fabricante automático y la incubadora T2 alcanzan 40 m y la plataforma de lanzamiento T2, 30 m. El círculo del juego no cambia.
+
 Aloja un mundo compartido de The Planet Crafter en Windows o Linux. Mientras el servidor siga activo, tus amigos podrán entrar por Steam aunque tú no estés jugando.
 
-**The Planet Crafter 2.210 · Versión de Steam 27444506 · PCDS 0.9.2-beta.3**
+**The Planet Crafter 2.210 · Versión de Steam 27444506 · PCDS 0.9.2-beta.5**
 
-**0.9.2.3 Beta 3 · Magnetaris**
+**Magnetaris**
 
 En Windows y Linux, las instalaciones reactivadas de Magnetaris ya producen aluminio y hielo en 65 segundos y comida en 80. La herramienta magnética mueve objetos mientras el rayo está activo. Se han corregido el daño por rayos y la recogida de plasma. [Guía de instalaciones](docs/MAGNETARIS.md)
 

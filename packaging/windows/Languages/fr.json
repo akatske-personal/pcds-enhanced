@@ -23,6 +23,8 @@
   "game": "Dossier du jeu",
   "data": "Données et parties",
   "auto": "Sauvegarde auto (minutes)",
+  "craftRange": "Portée de fabrication auto (×)",
+  "craftHelp": "Par défaut 1×. À 2×, les fabricants automatiques et l’incubateur T2 atteignent 40 m, la plateforme de lancement T2 atteint 30 m. Le cercle en jeu reste inchangé.",
   "autoHelp": "À 0, sauvegarde manuelle ou à l’arrêt. La pause suspend la production. Le serveur reste accessible.",
   "limit": "Limite de joueurs",
   "keep": "Copies à garder (0 désactive)",

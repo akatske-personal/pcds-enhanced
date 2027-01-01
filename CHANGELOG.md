@@ -19,16 +19,73 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
-* **All drones for everyone's map (off).** With `drones.showOnMap`, every player's game gets all
-  drones of the planet once the drone visualization rocket is launched, not only those near them.
-  The game draws them on the host's map only: a player needs the Drones On Map mod to see them.
-* **Auto-crafter range (the game's).** `crafting.autoCrafterRange` multiplies the distance
-  auto-crafters, Incubator T2 and launch platform T2 reach for ingredients.
+### Changes
+
+* **All drones on every player's map (off).** The game draws the drones on the map for the host only.
+  With `drones.showOnMap`, every player's game gets all drones of the planet once the drone
+  visualization rocket is launched, not only those near them. The client mod
+  [Drones On Map](mods/drones-on-map) draws them for a player who joined.
 
 ### Upgrade
 
-Nothing to do: both rules keep the game's own behaviour until set. Before a rollback to a
-server without them, reset the ones you set (`pcds rules set KEY=null`).
+Nothing to do: the rule keeps the game's own behaviour until set. Before a switch to a server
+without it, run `pcds rules set drones.showOnMap=null`.
+
+## [0.9.2-beta.5] - 2027-01-01
+
+### Breaking changes
+
+Any connected player can now use the in-game drone station checkbox to stop
+or resume deliveries on **all planets**, including after an admin stop.
+Admin chat and API access restrictions remain in place. Save and snapshot
+formats are unchanged.
+
+### Changes
+
+- Empty drones turn back on recall. Loaded drones finish delivery first.
+  Signs within 4 m of a station accept `recall T1`, `recall T2`, `recall T3`
+  and `recall all`. Numeric forms still work. Clearing the global stop
+  leaves station signs in effect.
+- Use `!pcds drones` for a private count of flying and docked drones by tier
+  on the current planet. Use the configured chat prefix if different.
+  The stock logistics window still shows a shared icon.
+- With `drones.nearestFirst` enabled, a higher-priority request can claim an
+  item from a lower-priority job before a drone is assigned. Active flights
+  keep their destinations.
+- A teleporter arrow click swaps both positions on the server and sends a
+  private confirmation. Reopen the list to see the order in the stock client.
+
+### Upgrade
+
+Save, stop and back up the world. Install the new package in a fresh directory
+and reuse your data folder. For Docker Compose, rebuild from the matching source.
+No client modifications or new settings are required.
+
+## [0.9.2-beta.4] - 2026-12-31
+
+### Breaking changes
+
+Compose now builds locally. Use the complete source tree. No snapshot or save format change.
+
+### Changes
+
+* **Auto-crafter range.** `crafting.autoCrafterRange` multiplies the distance
+  auto-crafters, Incubator T2 and launch platform T2 reach for ingredients.
+  Set it in the Windows launcher's general server options in all 13 languages.
+  Thanks to @akatske-personal for the rule (#28) and the Compose fix (#27).
+* **Docker Compose runs PCDS Enhanced.** `compose.yaml` pulled the published PCDS image, so
+  `docker compose up -d` started that server instead of this one. It now builds the image from the
+  checkout it is in. See the [Compose guide](docs/COMPOSE.md) for setup and updates.
+  A new container respects `PCDS_STEAM=off` at first setup. Existing settings remain in
+  `data/server.env`. Compose now enables water-follow like both native launchers.
+
+### Upgrade
+
+The default multiplier is 1. Before rolling back, apply 1 in the launcher or run
+`pcds rules set crafting.autoCrafterRange=null` on the updated server.
+
+With `compose.yaml`: check out the release and run `docker compose up -d --build`. `./data` stays as
+it is. `docker compose pull` no longer brings a new server.
 
 ## [0.9.2-beta.3] - 2026-12-29
 

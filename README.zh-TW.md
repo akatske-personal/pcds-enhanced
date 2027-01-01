@@ -1,18 +1,22 @@
 # The Planet Crafter · 專用伺服器 – PCDS Enhanced
 
-[![PCDS Enhanced 0.9.2.3 Beta 3](packaging/windows/launcher-beta3.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
+[![PCDS Enhanced 0.9.2.5 Beta 5](packaging/windows/launcher-beta5.png)](https://github.com/t8ls/pcds-enhanced/releases/latest)
 
-**[PCDS Enhanced 0.9.2.3 Beta 3](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.3)** · [專案網站](https://t8ls.github.io/pcds-enhanced/zh-tw/) · [最新版本](https://github.com/t8ls/pcds-enhanced/releases/latest) · [回報問題](https://github.com/t8ls/pcds-enhanced/issues/new)
+**[PCDS Enhanced 0.9.2.5 Beta 5](https://github.com/t8ls/pcds-enhanced/releases/tag/v0.9.2-beta.5)** · [專案網站](https://t8ls.github.io/pcds-enhanced/zh-tw/) · [最新版本](https://github.com/t8ls/pcds-enhanced/releases/latest) · [回報問題](https://github.com/t8ls/pcds-enhanced/issues/new)
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · **繁體中文**
 
 [Windows x64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-windows-x64.zip) · [Linux x86_64 ZIP](https://github.com/t8ls/pcds-enhanced/releases/latest/download/pcds-enhanced-linux-x86_64.zip) · [檢查碼](https://github.com/t8ls/pcds-enhanced/releases/latest/download/SHA256SUMS)
 
+**0.9.2.5 Beta 5** · 所有玩家都能在無人機站召回所有星球上的無人機。輸入 `!pcds drones` 可查看各等級的數量。尚未指派給無人機的任務可轉給優先順序較高的需求。重新開啟傳送器清單即可查看新順序。
+
+[Docker Compose](docs/COMPOSE.md) · Windows Launcher → 伺服器設定 → 自動製造機範圍（倍率） (1–10). 預設為 1 倍。設為 2 倍時，自動製造機和 T2 孵化器的範圍為 40 公尺，T2 發射台為 30 公尺。遊戲中的範圍圈大小不變。
+
 在 Windows 或 Linux 上架設 The Planet Crafter 共享世界。只要伺服器持續運作，即使你不在線上，好友也能透過 Steam 加入。
 
-**The Planet Crafter 2.210 · Steam 組建編號 27444506 · PCDS 0.9.2-beta.3**
+**The Planet Crafter 2.210 · Steam 組建編號 27444506 · PCDS 0.9.2-beta.5**
 
-**0.9.2.3 Beta 3 · Magnetaris**
+**Magnetaris**
 
 Windows 和 Linux 版均已修正 Magnetaris 設施重新啟動後無法生產的問題。鋁和冰的生產週期為 65 秒，食物為 80 秒。磁力工具發射光束時即可移動物體。另修正了雷擊傷害與電漿收集問題。 [設施指南](docs/MAGNETARIS.md)
 
