@@ -70,8 +70,9 @@ Drone logistics**, and use **Stop & recall** or **Resume drones**. The status
 and counts cover all planets; current deliveries finish and returning drones
 wait if stations are full. Stop does not pause the world's clock. Verified
 Steam admins can also type `!admin drones stop`, `!admin drones status` and
-`!admin drones resume` (`recall` is an alias of `stop`). The stock game's
-Stop/Recall button does not control the server.
+`!admin drones resume` (`recall` is an alias of `stop`). Any player can
+check or clear the in-game drone station checkbox to recall or resume drones
+on all planets. Station recall signs still apply after a global resume.
 
 These controls request a save even when nobody is playing. `logisticsPaused`
 in the existing save and `drones.paused` in status report the state; no save

@@ -19,6 +19,36 @@ Every release has two parts a reader can rely on:
 
 ## [Unreleased]
 
+## [0.9.2-beta.5] - 2027-01-01
+
+### Breaking changes
+
+Any connected player can now use the in-game drone station checkbox to stop
+or resume deliveries on **all planets**, including after an admin stop.
+Admin chat and API access restrictions remain in place. Save and snapshot
+formats are unchanged.
+
+### Changes
+
+- Empty drones turn back on recall. Loaded drones finish delivery first.
+  Signs within 4 m of a station accept `recall T1`, `recall T2`, `recall T3`
+  and `recall all`. Numeric forms still work. Clearing the global stop
+  leaves station signs in effect.
+- Use `!pcds drones` for a private count of flying and docked drones by tier
+  on the current planet. Use the configured chat prefix if different.
+  The stock logistics window still shows a shared icon.
+- With `drones.nearestFirst` enabled, a higher-priority request can claim an
+  item from a lower-priority job before a drone is assigned. Active flights
+  keep their destinations.
+- A teleporter arrow click swaps both positions on the server and sends a
+  private confirmation. Reopen the list to see the order in the stock client.
+
+### Upgrade
+
+Save, stop and back up the world. Install the new package in a fresh directory
+and reuse your data folder. For Docker Compose, rebuild from the matching source.
+No client modifications or new settings are required.
+
 ## [0.9.2-beta.4] - 2026-12-31
 
 ### Breaking changes

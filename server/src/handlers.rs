@@ -285,10 +285,29 @@ pub fn rpc(game: &mut Game, client: u64, object: u64, behaviour: u16, name: &str
             if let Some(w) = wo.and_then(|w| game.wos.get_mut(&w)) {
                 w.text = text;
             }
-            if let Some(wo) = wo { crate::logistics::text_changed(game, wo); }
+            if let Some(wo) = wo && let Some(reply) = crate::logistics::text_changed(game, wo) {
+                game.net.rpc_scene(Target::Only(client), "ChatHandler.ReceiveChatMessageClientRpc", &[json!(0), json!(reply)]);
+            }
         }
         "ColorProxy.SetColorServerRpc" => set_color(game, object, a.q(0)),
         "SettingProxy.SetSettingServerRpc" => {
+            // The stock UI sends two separate writes for one arrow click, then
+            // redraws before a remote host can respond. Commit both ends together.
+            if let Some(id) = wo && let Some(w) = game.wos.get(&id)
+                && game.data.groups[w.group].id == "Teleporter1"
+            {
+                let (old, new, planet, group) = (w.setting, a.i(0), w.planet_hash(), w.group);
+                if old == new { return true; }
+                if old > 0 && new > 0 && let Some((peer, net)) = game.constructed.iter().find_map(|other| {
+                    let p = game.wos.get(other)?;
+                    (p.group == group && p.planet_hash() == planet && p.setting == new).then_some((*other, p.net?))
+                }) {
+                    game.wos.get_mut(&peer).unwrap().setting = old;
+                    game.net.set(net, "SettingProxy", "_setting", enc::int(old));
+                    game.net.rpc_scene(Target::Only(client), "ChatHandler.ReceiveChatMessageClientRpc",
+                        &[json!(0), json!("Teleporter order changed. Reopen the list to see the new order.")]);
+                }
+            }
             game.net.set(object, "SettingProxy", "_setting", enc::int(a.i(0)));
             if let Some(w) = wo.and_then(|w| game.wos.get_mut(&w)) {
                 w.setting = a.i(0);
@@ -686,6 +705,22 @@ mod tests {
         assert!(!g.limits.spend(3, 1, &rpc));
         g.limits.forget(3);
         assert!(!g.limits.pending_bytes.contains_key(&3) && !g.limits.pending.contains_key(&3));
+    }
+
+    #[test]
+    fn teleporter_arrows_swap_both_ends_and_survive_reload() {
+        let Some((mut g, _)) = world() else { return };
+        let (a, na) = place(&mut g, "Teleporter1", [570.0, 3.0, 500.0]);
+        let (b, nb) = place(&mut g, "Teleporter1", [580.0, 3.0, 500.0]);
+        let rpc = "SettingProxy.SetSettingServerRpc";
+        send_on(&mut g, 1, na, rpc, &[json!(39)]);
+        send_on(&mut g, 1, nb, rpc, &[json!(40)]);
+        send_on(&mut g, 1, nb, rpc, &[json!(39)]);
+        assert_eq!(var(&g, na, "SettingProxy", "_setting"), enc::int(40));
+        assert_eq!(var(&g, nb, "SettingProxy", "_setting"), enc::int(39));
+        send_on(&mut g, 1, na, rpc, &[json!(40)]);
+        let g = crate::testkit::reload(&mut g);
+        assert_eq!((g.wos[&a].setting, g.wos[&b].setting), (40, 39));
     }
 
     /// Text and linked groups set on a container's proxies, colour and setting on a building's:

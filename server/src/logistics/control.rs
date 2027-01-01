@@ -51,7 +51,24 @@ pub fn set_paused(game: &mut Game, paused: bool) {
         game.ext.logistics.paused = paused;
         game.set_on(MANAGER, "_paused", enc::bool(paused));
         game.save.world["logisticsPaused"] = json!(paused);
+        if paused { redirect_empty_drones(game); }
         game.save_requested = true;
+    }
+}
+
+// A pickup is still in the supplier. Give it back to the queue immediately.
+// Loaded drones finish delivery, including cargo restored from a save.
+fn redirect_empty_drones(game: &mut Game) {
+    let fleet: Vec<_> = game.ext.logistics.fleet.iter().copied().collect();
+    for d in fleet {
+        if !game.ext.logistics.paused && recalled_station(game, d).is_none() { continue; }
+        let Some(dr) = game.ext.logistics.drones.get(&d) else { continue };
+        if !game.inventories.get(&dr.inventory).is_some_and(|i| i.items.is_empty()) { continue; }
+        if let Some(uid) = dr.task {
+            if task_state(game, uid) != Some(State::ToSupply) { continue; }
+            set_state(game, uid, State::NotAttributed);
+        }
+        set_task(game, d, None);
     }
 }
 
@@ -59,7 +76,7 @@ fn command(text: &str) -> Option<u8> {
     let mut words = text.split_whitespace();
     if !words.next()?.eq_ignore_ascii_case("recall") { return None; }
     let mask = match words.next()?.to_ascii_lowercase().as_str() {
-        "1" => 1, "2" => 2, "3" => 4, "all" => ALL_TIERS, _ => return None,
+        "1" | "t1" => 1, "2" | "t2" => 2, "3" | "t3" => 4, "all" => ALL_TIERS, _ => return None,
     };
     words.next().is_none().then_some(mask)
 }
@@ -151,23 +168,35 @@ pub(super) fn station_removed(game: &mut Game, station: i32) {
     for drone in drones { forget_drone(game, drone); }
 }
 
-pub fn text_changed(game: &mut Game, wo: i32) {
+pub fn text_changed(game: &mut Game, wo: i32) -> Option<&'static str> {
     if game.wos.get(&wo).is_some_and(|w| game.data.groups[w.group].id == "Sign") {
         let was_control = game.ext.logistics.control.signs.contains(&wo);
         refresh_signs(game);
         if was_control || game.ext.logistics.control.signs.contains(&wo) {
             associate_older_drones(game);
             persist_older_homes(game);
+            redirect_empty_drones(game);
             // An idle or held world still saves control edits and station associations.
             game.save_requested = true;
         }
+        if game.ext.logistics.control.signs.contains(&wo) {
+            return Some("Station recall active. Empty drones return now, loaded drones finish delivery. Clear this sign to release them.");
+        }
+        if command(&game.wos[&wo].text).is_some() {
+            return Some("Recall inactive. Move this sign within 4 m of the drone station base.");
+        }
+        if was_control { return Some("Recall removed from this sign. Other signs and the global stop still apply."); }
     }
+    None
 }
 
 pub(super) fn object_changed(game: &mut Game, is_sign_or_station: bool) {
     if is_sign_or_station && game.ext.logistics.started {
         associate_older_drones(game);
-        if refresh_signs(game) { game.save_requested = true; }
+        if refresh_signs(game) {
+            redirect_empty_drones(game);
+            game.save_requested = true;
+        }
     }
 }
 
